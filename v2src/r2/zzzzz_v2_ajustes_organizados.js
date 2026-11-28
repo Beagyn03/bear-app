@@ -9,12 +9,15 @@
     ['Privacidade', ['aj-priv', 'aj-cm', 'aj-v4sp', 'aj-mu']],
     ['Seus livros', ['aj-hl', 'aj-v4fix', 'aj-cv', 'aj-v5rm']],
     ['Conta', ['aj-sync', 'aj-pw', 'aj-exp', 'aj-imp']],
-    ['Ajuda', ['aj-tour', 'aj-install']],
+    ['Ajuda', ['aj-tour', 'aj-install', 'aj-politica']],
     ['Moderação', ['aj-mod']],
   ];
   const SUB = { 'aj-home': 'o que aparece e em que ordem', 'aj-install': 'ícone na tela inicial, em tela cheia', 'aj-exp': 'cópia de toda a sua biblioteca', 'aj-imp': 'traz de volta uma cópia baixada', 'aj-v4sp': 'perguntar antes de publicar sem marcação' };
   const _da = drawAjustes; drawAjustes = function (box) { const r = _da.apply(this, arguments);
     try { if (S.ajMode === 'perfil' || !box) return r; const w = box.querySelector('.v4aj'); if (!w) return r;
+      // (Bia 28/11, Google Play) link para a Política de privacidade, em Ajuda
+      if (!w.querySelector('#aj-politica')) { const pp = document.createElement('button'); pp.type = 'button'; pp.className = 'aj-row'; pp.id = 'aj-politica';
+        pp.innerHTML = '<span><b>Política de privacidade</b><small>o que guardamos e como excluir a conta</small></span>›'; pp.addEventListener('click', () => { try { window.open('privacidade.html', '_blank', 'noopener'); } catch {} }); w.append(pp); }
       const row = (id) => id === '@tema' ? w.querySelector('.v4throw') : w.querySelector('#' + id);
       const usadas = new Set(); const novo = document.createDocumentFragment();
       GR.forEach(([t, ids]) => { const L = ids.map(row).filter((x) => x && !usadas.has(x)); if (!L.length) return;
