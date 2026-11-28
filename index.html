@@ -34661,6 +34661,74 @@ async function openCatMod() {
 .v3-cols{display:block!important}
 .v3-colB{position:static!important}
 }`; TR.append(st); }
+// --- zzzzz_v2_computador_layout.js ---
+// ---------- v2: layout de computador (Bia, 28/11: "no navegador não precisa ter mais cara de página de navegador?") ----------
+// Até aqui o app no computador era uma faixa de celular de 560px no meio da tela, com a barra de abas embaixo. A partir de
+// 1100px de janela:
+//  - as abas viram um menu fixo na lateral esquerda (ícone e nome lado a lado); o topo ocupa a largura toda;
+//  - a Biblioteca usa a largura toda (até 1080px), com quantas capas couberem por linha;
+//  - Hoje, Jornada, Comunidade e Você ficam numa coluna central de 780px, como num site de leitura;
+//  - páginas internas (livro, autor, metas...) abrem ao lado do menu, com o conteúdo em até 900px;
+//  - dica da Biblioteca e avisos rápidos ficam embaixo, sem depender da barra de abas.
+// No celular (e em janela estreita) nada muda.
+{ const st = document.createElement('style'); st.textContent = `@media (min-width:1100px){
+:host{--side:248px;--cw:1080px}
+.gtop{max-width:none!important;left:0!important;right:0!important;margin:0!important;padding-left:28px!important;padding-right:28px!important}
+.gtop .g-menu{display:none!important}
+#tabbar{max-width:none!important;width:var(--side)!important;left:0!important;right:auto!important;top:55px!important;bottom:0!important;height:auto!important;margin:0!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:4px!important;padding:18px 14px!important;
+  border-top:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:var(--bg)!important}
+#tabbar button{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:14px!important;height:48px!important;min-height:48px!important;flex:none!important;
+  padding:0 16px!important;border-radius:12px!important;width:100%!important;text-align:left!important;position:relative}
+#tabbar button small{font-size:15px!important;margin:0!important;line-height:1!important}
+#tabbar button svg,#tabbar button img{width:22px!important;height:22px!important;margin:0!important;flex:none}
+#tabbar button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
+#tabbar button:not(.on):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+.wrap{max-width:none!important;margin-left:var(--side)!important;margin-right:0!important}
+#lista{max-width:var(--cw)!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:36px!important;padding-right:36px!important;padding-bottom:3rem!important}
+:host(:not([data-lvtab=estante])) #lista{max-width:780px!important}
+#shelflist,#editor{max-width:none!important;left:var(--side)!important;right:0!important;top:55px!important;bottom:0!important;margin:0!important}
+#shelflist .sl-body{max-width:900px!important;margin-left:auto!important;margin-right:auto!important;padding-left:36px!important;padding-right:36px!important}
+.v8tipb{bottom:24px!important;left:calc(var(--side) + 24px)!important;right:24px!important}
+.toast{bottom:24px!important;left:calc(50% + var(--side) / 2)!important}
+}`; TR.append(st);
+  // a aba atual fica marcada no host (as regras acima precisam saber se é a Biblioteca)
+  const marca = () => { try { const h = TR.host; if (h && h.dataset.lvtab !== S.tab) h.dataset.lvtab = S.tab || ''; } catch {} };
+  // Biblioteca e outras telas montam dentro de um componente próprio (.v5host/.v4host): a grade de capas ganha regra lá dentro
+  const V5 = '@media (min-width:1100px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:1.4rem 1.1rem!important}}';
+  const injeta = () => { TR.querySelectorAll('.v5host,.v4host').forEach((h) => { const r = h.shadowRoot; if (r && !r.querySelector('style.lv-desk')) { const s = document.createElement('style'); s.className = 'lv-desk'; s.textContent = V5; r.append(s); } }); };
+  let tm = 0; new MutationObserver(() => { if (!tm) tm = requestAnimationFrame(() => { tm = 0; marca(); injeta(); }); }).observe(TR, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  marca(); injeta();
+}
+// --- zzzzz_v2_computador_login.js ---
+// ---------- v2: login no computador (Bia, 28/11: "a tela de login também") ----------
+// No computador o login era o cartão de celular sozinho no meio da tela preta. A partir de 1100px: a tela se divide em duas
+// metades. À esquerda, a marca e o que o app faz; à direita, o formulário (sem repetir a marca em cima dele).
+// No celular nada muda. A tela de login fica direto na página (fora do app), por isso o estilo vai no <head>.
+{ const st = document.createElement('style'); st.textContent = `
+.gate .lv-gate-side{display:none}
+@media (min-width:1100px){
+#auth-gate.gate{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(460px,1fr);align-items:stretch!important;justify-content:stretch!important;padding:0!important}
+#auth-gate .lv-gate-side{display:flex;flex-direction:column;justify-content:center;gap:1.6rem;padding:4rem clamp(2.5rem,6vw,6rem);
+  background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--acc,#e0a45a) 22%,transparent),transparent 60%),radial-gradient(90% 70% at 100% 100%,color-mix(in srgb,#7a5cff 18%,transparent),transparent 65%),var(--panel,#1c1612);
+  border-right:1px solid var(--line,#2e241c);color:var(--ink,#f3e9dc)}
+#auth-gate .lv-gate-logo{width:min(340px,80%);height:110px;background:var(--logo) left center/contain no-repeat}
+#auth-gate .lv-gate-side h2{margin:0;font-size:clamp(1.8rem,2.6vw,2.6rem);line-height:1.15;font-weight:800;max-width:15ch;color:var(--ink,#f3e9dc)}
+#auth-gate .lv-gate-side ul{list-style:none;margin:0;padding:0;display:grid;gap:.9rem;max-width:30rem}
+#auth-gate .lv-gate-side li{display:grid;grid-template-columns:28px 1fr;gap:.7rem;align-items:start;font-size:1.02rem;line-height:1.45;color:var(--ink-2,#cbb9a3)}
+#auth-gate .lv-gate-side li b{display:block;color:var(--ink,#f3e9dc);font-weight:800}
+#auth-gate .lv-gate-side li i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:.95rem;background:color-mix(in srgb,var(--acc,#e0a45a) 18%,transparent);color:var(--acc,#e0a45a)}
+#auth-gate > .box{align-self:center;justify-self:center;width:min(440px,100% - 4rem)!important;max-width:440px!important;margin:3rem auto!important}
+#auth-gate .gate-brand{display:none!important}
+}`; document.head.append(st);
+  const ITENS = [['▤', 'Biblioteca do seu jeito', 'estantes, status, notas e o que falta ler'], ['◎', 'Metas e ritmo', 'meta do ano, prazos e o calendário do que você leu'],
+    ['✦', 'Sem spoiler', 'avaliações e conversas só aparecem quando você chega lá'], ['⇆', 'Com as suas amizades', 'leitura conjunta, indicações e empréstimos']];
+  const lado = () => { const g = document.getElementById('auth-gate'); if (!g || g.querySelector('.lv-gate-side')) return;
+    const a = document.createElement('aside'); a.className = 'lv-gate-side'; a.setAttribute('aria-hidden', 'true');
+    a.innerHTML = '<div class="lv-gate-logo"></div><h2>Suas leituras num lugar só</h2><ul>' + ITENS.map(([i, t, s]) => '<li><i>' + i + '</i><span><b>' + t + '</b>' + s + '</span></li>').join('') + '</ul>';
+    g.prepend(a); };
+  new MutationObserver(lado).observe(document.body, { childList: true }); lado();
+}
 // --- zzzzz_v2_orelha_limite.js ---
 // ---------- v2: orelha do cartão com limite (Bia, 28/11: "isso tá feio") ----------
 // Puxar a tela para atualizar começando no canto do cartão arrastava a orelha junto, e ela crescia sem limite até cobrir o
