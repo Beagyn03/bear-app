@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excluir conta · Livroverso</title>
+<meta name="description" content="Como excluir a sua conta do Livroverso e o que acontece com os seus dados.">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6efe4;--panel:#fffaf2;--ink:#2a1d14;--ink-2:#6b5848;--line:#e6d9c6;--acc:#8a4b1f;--dng:#b3261e;--on-dng:#fff;--ok:#1f6b3a;--mark:#fff1b8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#17110d;--panel:#211913;--ink:#f3e9dc;--ink-2:#bba892;--line:#3a2d22;--acc:#f0a35e;--dng:#ff8a80;--on-dng:#2a0f0d;--ok:#8fd9a8;--mark:#5a4a12;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:2rem max(16px,env(safe-area-inset-right)) 4rem max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem}
+header img{width:48px;height:48px;border-radius:12px}header b{display:block;font-size:1.1rem}header small{color:var(--ink-2)}
+h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .8rem}
+h2{font-size:1.1rem;margin:1.8rem 0 .5rem}
+ul{padding-left:1.2rem}li{margin:.25rem 0}a{color:var(--acc)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin:1rem 0}
+label{display:block;font-weight:700;font-size:.9rem;margin:.8rem 0 .3rem}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;margin-top:1rem}.chk input{margin-top:.35rem;width:20px;height:20px;flex:none}
+button{font:inherit;font-weight:800;min-height:48px;padding:0 1.3rem;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-top:1.1rem;cursor:pointer}
+button.dng{background:var(--dng);border-color:var(--dng);color:var(--on-dng)}
+button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:.8rem;font-size:.92rem}.msg.err{color:var(--dng)}.msg.ok{color:var(--ok)}
+.sub{color:var(--ink-2);font-size:.9rem}.falta{background:var(--mark);padding:0 .25rem;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt=""><span><b>Livroverso</b><small>organizador de leituras</small></span></header>
+<h1>Excluir conta</h1>
+
+<h2>Pelo app</h2>
+<p>Abra o Livroverso e vá em <b>Você › Ajustes › Excluir conta</b>. Antes, se quiser guardar uma cópia, use <b>Baixar meus dados</b> na mesma tela.</p>
+
+<h2>Por esta página</h2>
+<p>Se você não tem mais o app, entre com a sua conta aqui e confirme a exclusão.</p>
+
+<div class="box" id="passo1">
+<form id="f-login" autocomplete="on">
+<label for="login">E-mail ou @usuário</label>
+<input type="text" id="login" name="username" autocomplete="username" required>
+<label for="senha">Senha</label>
+<input type="password" id="senha" name="password" autocomplete="current-password" required>
+<button type="submit" id="b-login">Entrar</button>
+<p class="msg" id="m-login" role="status"></p>
+</form>
+</div>
+
+<div class="box" id="passo2" hidden>
+<p>Conta: <b id="quem"></b></p>
+<p>Isto apaga na hora, sem como desfazer:</p>
+<ul>
+<li>conta, perfil e foto;</li>
+<li>biblioteca, estantes, leituras, metas, avaliações, trechos e diário;</li>
+<li>posts, comentários, reações, enquetes, mensagens e amizades (as mensagens somem também para a outra pessoa);</li>
+<li>leituras conjuntas que você criou e os lembretes.</li>
+</ul>
+<form id="f-del">
+<label class="chk"><input type="checkbox" id="ciente" required><span>Entendo que a exclusão é definitiva.</span></label>
+<label for="conf">Digite EXCLUIR para confirmar</label>
+<input type="text" id="conf" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button type="submit" class="dng" id="b-del" disabled>Excluir minha conta</button>
+<button type="button" id="b-volta">Cancelar</button>
+<p class="msg" id="m-del" role="status"></p>
+</form>
+</div>
+
+<div class="box" id="passo3" hidden>
+<p class="msg ok"><b>Conta excluída.</b> Os seus dados foram apagados do Livroverso.</p>
+</div>
+
+<h2>O que pode continuar existindo</h2>
+<ul>
+<li>Livros que você enviou ao catálogo e capas que corrigiu continuam no catálogo, sem o seu nome.</li>
+<li>Empréstimos que outras pessoas registraram com o nome que elas digitaram.</li>
+<li>Registros técnicos do servidor e cópias de segurança do banco, apagados pelos próprios serviços depois de um período curto.</li>
+</ul>
+<p>Detalhes na <a href="privacidade.html">Política de privacidade</a>. Dúvidas ou problemas para entrar: <span class="falta">[e-mail de contato]</span>.</p>
+<p class="sub">O servidor pode levar até um minuto para responder na primeira tentativa.</p>
+</main>
+<script>
+(() => {
+  const API = 'https://bear-api-hkuf.onrender.com';
+  const $ = (id) => document.getElementById(id);
+  let token = null;
+  const call = async (method, path, body) => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 70000);
+    try {
+      const r = await fetch(API + path, { method, signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      let data = null; try { data = await r.json(); } catch {}
+      return { status: r.status, data };
+    } catch { return { status: 0, data: null }; } finally { clearTimeout(t); }
+  };
+  $('f-login').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const m = $('m-login'), b = $('b-login');
+    m.className = 'msg'; m.textContent = 'Entrando…'; b.disabled = true;
+    const login = $('login').value.trim(), r = await call('POST', '/v1/auth/login', { email: login, password: $('senha').value });
+    b.disabled = false;
+    if (r.status === 200 && r.data && r.data.token) {
+      token = r.data.token; $('senha').value = '';
+      $('quem').textContent = (r.data.user && r.data.user.email) || login;
+      $('passo1').hidden = true; $('passo2').hidden = false; m.textContent = ''; $('conf').focus(); return;
+    }
+    m.className = 'msg err';
+    m.textContent = r.status === 429 ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : r.status === 0 ? 'Sem resposta do servidor. Confira a internet e tente de novo.' : 'E-mail, @ ou senha não conferem.';
+  });
+  const pronto = () => { $('b-del').disabled = !($('ciente').checked && $('conf').value.trim().toUpperCase() === 'EXCLUIR'); };
+  $('ciente').addEventListener('change', pronto); $('conf').addEventListener('input', pronto);
+  $('b-volta').addEventListener('click', () => { token = null; $('passo2').hidden = true; $('passo1').hidden = false; $('conf').value = ''; $('ciente').checked = false; pronto(); });
+  $('f-del').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); if ($('b-del').disabled) return; const m = $('m-del');
+    m.className = 'msg'; m.textContent = 'Excluindo…'; $('b-del').disabled = true;
+    const r = await call('DELETE', '/v1/me', { confirm: 'EXCLUIR' });
+    if (r.status >= 200 && r.status < 300) {
+      token = null;
+      // mesmo endereço do app: limpa também a cópia guardada neste navegador
+      try { Object.keys(localStorage).filter((k) => /^(bear|lv)\./.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+      $('passo2').hidden = true; $('passo3').hidden = false; return;
+    }
+    pronto(); m.className = 'msg err';
+    m.textContent = r.status === 401 ? 'A sessão expirou. Volte e entre de novo.' : r.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : 'Não consegui excluir agora. Tente de novo em instantes.';
+  });
+})();
+</script>
+</body>
+</html>
