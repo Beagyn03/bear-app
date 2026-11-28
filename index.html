@@ -34701,167 +34701,217 @@ async function openCatMod() {
   marca(); injeta();
 }
 // --- zzzzz_v2_computador_login.js ---
-// ---------- Login no computador, versão final "Céu de leitura" (Bia, 28/11: "profissionais, temáticos, mais marketing... mais criteriosos") ----------
-// A partir de 1100px a tela se divide: à esquerda um céu (noite nos temas escuros, carta celeste no Papel) com a marca,
-// a manchete, um convite para criar conta e quatro benefícios reais; à direita, o formulário limpo com filete dourado.
-// Abaixo de 1100px nada muda (só o texto do @ deixa de ter gênero). O login fica fora do app, por isso o estilo vai no <head>.
-// Não recria nem renomeia campos ou botões do formulário: só acrescenta elementos ao redor e reestiliza.
+// ---------- Login no computador, versão final "Galáxia com destaques" (Bia, 28/11: "colocar imagens dos nossos diferenciais... estamos entregando muito do app") ----------
+// A partir de 1100px: ao fundo, a galáxia de capas desenhadas (escura e desfocada, vira cenário).
+// Na frente, cinco recortes pequenos dos diferenciais, como cartões flutuantes ligados por uma constelação:
+// Sua órbita (protagonista), Sem spoiler, Leitura conjunta, Meta diária e Ressaca literária. Logo e manchete curta.
+// Os recortes mostram só o pedaço que explica o diferencial (nunca a tela inteira do app).
+// À direita, o formulário enxuto com filete dourado. Abaixo de 1100px nada muda (só o texto do @ deixa de ter gênero).
+// Não recria nem renomeia campos ou botões: só acrescenta elementos ao redor e reestiliza.
 { const CSS = `
-#auth-gate > aside:not(.lv-ceu){display:none!important}
-#auth-gate > .lv-ceu,#auth-gate .lv-ceu-nota,#auth-gate .lv-ceu-sub,#auth-gate .lv-ceu-legal{display:none}
+#auth-gate > aside:not(.lv-fx){display:none!important}
+#auth-gate > .lv-fx,#auth-gate .lv-fx-sub,#auth-gate .lv-fx-legal{display:none}
+#auth-gate .box [class*="-legal"]:not(.lv-fx-legal),#auth-gate .lv-ceu-nota{display:none!important}
+#auth-gate .box .form > p[class*="lv-"][class*="-sub"]:not(.lv-fx-sub){display:none!important}
 @media (min-width:1100px){
-#auth-gate.gate{display:grid!important;grid-template-columns:minmax(0,1.18fr) minmax(480px,1fr);align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:var(--panel)!important;overflow-x:hidden!important}
-#auth-gate .lv-ceu{--sky-ink:var(--ink);--sky-ink2:var(--ink-2);--sky-acc:color-mix(in srgb,var(--acc) 78%,var(--ink));--star:color-mix(in srgb,var(--ink) 62%,transparent);--cline:color-mix(in srgb,var(--acc) 50%,transparent);--ring:color-mix(in srgb,var(--ink) 10%,transparent);--rule:color-mix(in srgb,var(--ink) 13%,transparent);
-  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:clamp(1.2rem,3vh,2rem);
-  min-height:100vh;box-sizing:border-box;padding:clamp(1.8rem,4.6vh,3.2rem) clamp(2.5rem,5.2vw,6.5rem);color:var(--sky-ink);font-family:'Nunito',system-ui,sans-serif;
-  background:radial-gradient(60% 55% at 88% 12%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%),radial-gradient(55% 50% at 0% 100%,color-mix(in srgb,#8b7bd8 14%,transparent),transparent 72%),linear-gradient(170deg,var(--hero),color-mix(in srgb,var(--hero) 55%,var(--bg)));
-  box-shadow:40px 0 90px -40px color-mix(in srgb,var(--acc) 16%,transparent)}
-html[data-theme="dark"] #auth-gate .lv-ceu{--sky-acc:var(--acc);--star:color-mix(in srgb,var(--ink) 80%,#fff);--cline:color-mix(in srgb,var(--acc) 58%,transparent);--ring:color-mix(in srgb,var(--ink) 8%,transparent);--rule:color-mix(in srgb,var(--ink) 12%,transparent);
-  background:radial-gradient(55% 45% at 86% 10%,color-mix(in srgb,#7d6bf0 20%,transparent),transparent 72%),radial-gradient(60% 55% at 0% 100%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%),linear-gradient(170deg,color-mix(in srgb,var(--bg) 58%,#0c0a26),color-mix(in srgb,var(--bg) 82%,#0c0a26));
-  box-shadow:50px 0 110px -40px color-mix(in srgb,#7d6bf0 22%,transparent)}
-#auth-gate .lv-ceu::after{content:"";position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 55%,transparent) 30%,color-mix(in srgb,var(--acc) 55%,transparent) 70%,transparent);pointer-events:none}
-#auth-gate .lv-ceu-ceu{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask:linear-gradient(90deg,rgba(0,0,0,.26) 0,rgba(0,0,0,.26) 55%,#000 80%);mask:linear-gradient(90deg,rgba(0,0,0,.26) 0,rgba(0,0,0,.26) 55%,#000 80%)}
-#auth-gate .lv-ceu-ceu .s{fill:var(--star)}
-#auth-gate .lv-ceu-ceu .r{fill:none;stroke:var(--ring);stroke-width:1}
-#auth-gate .lv-ceu-ceu .r.d{stroke-dasharray:2 7}
-#auth-gate .lv-ceu-ceu .pl{transform-box:view-box;transform-origin:1080px 140px;animation:lvCeuOrb 50s ease-in-out infinite alternate}
-#auth-gate .lv-ceu-ceu .pl circle{fill:var(--acc)}
-#auth-gate .lv-ceu-ceu .pl ellipse{fill:none;stroke:color-mix(in srgb,var(--acc) 70%,transparent);stroke-width:1.4}
-#auth-gate .lv-ceu-ceu .pl .h{fill:color-mix(in srgb,var(--acc) 22%,transparent)}
-@keyframes lvCeuOrb{from{transform:rotate(28deg)}to{transform:rotate(40deg)}}
-#auth-gate .lv-ceu-const{position:absolute;z-index:-1;pointer-events:none;overflow:visible;top:clamp(1.6rem,6vh,4.5rem);right:clamp(1.5rem,4vw,5rem);width:clamp(170px,22%,330px)}
-#auth-gate .lv-ceu-const path{fill:none;stroke:var(--cline);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
-#auth-gate .lv-ceu-const path.f{stroke-dasharray:1 5;opacity:.6}
-#auth-gate .lv-ceu-const circle{fill:var(--star)}
-#auth-gate .lv-ceu-const circle.b{fill:var(--acc)}
-#auth-gate .lv-ceu-const circle.h{fill:color-mix(in srgb,var(--acc) 22%,transparent)}
-#auth-gate .lv-ceu-topo{display:flex;align-items:center}
-#auth-gate .lv-ceu-logo{width:clamp(170px,15vw,250px);aspect-ratio:497/220;margin-left:-.3rem;background:var(--logo) left center/contain no-repeat}
-#auth-gate .lv-ceu-meio{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(1rem,2.6vh,1.6rem);max-width:min(660px,100%)}
-#auth-gate .lv-ceu-selo{display:inline-flex;align-items:center;gap:.55rem;font-size:.74rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--sky-ink2)}
-#auth-gate .lv-ceu-selo svg{width:12px;height:12px;fill:var(--acc)}
-#auth-gate .lv-ceu h1{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(2.6rem,1rem + 3.15vw,4.7rem);line-height:1.04;letter-spacing:-.022em;color:var(--sky-ink);max-width:13ch;text-wrap:balance}
-#auth-gate .lv-ceu h1 em{font-style:italic;font-weight:500;color:var(--sky-acc)}
-#auth-gate .lv-ceu-lede{margin:0;font-size:clamp(1rem,.82rem + .4vw,1.2rem);line-height:1.55;color:var(--sky-ink2);max-width:42ch}
-#auth-gate .lv-ceu-cta{display:inline-flex;align-items:center;gap:.6rem;min-height:46px;padding:.6rem 1.25rem .6rem 1.35rem;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 8%,transparent);color:var(--sky-ink);font:inherit;font-size:1rem;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s}
-#auth-gate .lv-ceu-cta:hover{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc)}
-#auth-gate .lv-ceu-cta svg{width:18px;height:18px;fill:none;stroke:var(--sky-acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-#auth-gate .lv-ceu-cta:hover svg{transform:translateX(3px)}
-#auth-gate:has(.form > label:not(.hidden) input[name=name]) .lv-ceu-cta,#auth-gate:has(.form > button.hidden) .lv-ceu-cta{visibility:hidden}
-#auth-gate .lv-ceu-lista{list-style:none;margin:clamp(.2rem,1vh,.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2.6vh,1.6rem) clamp(1.4rem,2.8vw,2.6rem);width:100%}
-#auth-gate .lv-ceu-lista li{padding-top:clamp(.75rem,1.8vh,1rem);border-top:1px solid var(--rule);display:grid;gap:.3rem;align-content:start}
-#auth-gate .lv-ceu-lista .k{display:flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--sky-acc)}
-#auth-gate .lv-ceu-lista .k svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#auth-gate .lv-ceu-lista b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(1.08rem,.9rem + .3vw,1.3rem);line-height:1.2;color:var(--sky-ink)}
-#auth-gate .lv-ceu-lista small{font-size:.92rem;line-height:1.45;color:var(--sky-ink2)}
-#auth-gate .lv-ceu-pe{display:flex;align-items:center;gap:.65rem;margin-top:clamp(.1rem,.8vh,.4rem);font-size:.88rem;color:var(--sky-ink2)}
-#auth-gate .lv-ceu-pe svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--sky-acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#auth-gate .lv-ceu-pe b{color:var(--sky-ink);font-weight:800}
-#auth-gate .lv-ceu .tw{animation:lvCeuTw 4.5s ease-in-out infinite}
-#auth-gate .lv-ceu .tw:nth-child(3n){animation-delay:-1.6s}#auth-gate .lv-ceu .tw:nth-child(3n+1){animation-delay:-3.1s}
-@keyframes lvCeuTw{0%,100%{opacity:1}50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){#auth-gate .lv-ceu .tw,#auth-gate .lv-ceu-ceu .pl{animation:none}#auth-gate .lv-ceu-cta,#auth-gate .lv-ceu-cta svg{transition:none}}
-@media (max-width:1279px){#auth-gate .lv-ceu-ceu .pl{display:none}}
-@media (max-height:820px){#auth-gate .lv-ceu-lista small{display:none}#auth-gate .lv-ceu-lista{gap:.9rem 1.6rem}}
-@media (max-width:1279px){#auth-gate .lv-ceu-lista small{display:none}}
+#auth-gate.gate{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(460px,1fr);align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--acc) 5%,transparent),transparent 75%),var(--panel)!important;overflow:hidden!important}
+#auth-gate .lv-fx{--w:clamp(92px,6.6vw,128px);--gap:calc(var(--w)*.17);--fundo:color-mix(in srgb,var(--bg) 45%,#0a0920);--glow:#8a6cff;
+  --o:#0e0c0b;--p:#1a1613;--pb:rgba(255,255,255,.09);
+  container-type:size;position:relative;isolation:isolate;overflow:hidden;display:block;height:100vh;min-height:100vh;box-sizing:border-box;
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--fundo)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx{--fundo:var(--hero);--glow:#d98a3a;--o:#f5f0e4;--p:#fff9f2;--pb:rgba(70,45,15,.13)}
+/* fundo: galáxia de capas, escura e desfocada */
+#auth-gate .lv-fx-palco{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;filter:blur(2.2px) saturate(.9) brightness(.6)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx-palco{filter:blur(1.8px) saturate(1.05) brightness(1.08) contrast(.92);opacity:.62}
+#auth-gate .lv-fx-mural{position:absolute;left:-4%;top:50%;display:flex;gap:var(--gap);transform-origin:50% 50%;
+  transform:translateY(-50%) perspective(1500px) rotateX(24deg) rotateY(-10deg) rotateZ(-17deg) scale(1.08)}
+#auth-gate .lv-fx-col{display:flex;flex-direction:column;gap:var(--gap);width:var(--w);flex:none;will-change:transform;animation:lvFxSobe var(--t,110s) linear infinite}
+#auth-gate .lv-fx-col:nth-child(even){animation-name:lvFxDesce}
+#auth-gate .lv-fx-col:nth-child(3n){--t:130s}#auth-gate .lv-fx-col:nth-child(3n+1){--t:95s}
+@keyframes lvFxSobe{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes lvFxDesce{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+#auth-gate .lv-fx-col:nth-child(1){margin-top:calc(var(--w)*-.9)}#auth-gate .lv-fx-col:nth-child(3){margin-top:calc(var(--w)*-.5)}#auth-gate .lv-fx-col:nth-child(5){margin-top:calc(var(--w)*-1.2)}
+#auth-gate .lv-fx .cv{position:relative;flex:none;width:var(--w);aspect-ratio:2/3;border-radius:calc(var(--w)*.05);overflow:hidden;
+  background:radial-gradient(1px 1px at 18% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 72% 14%,#fffc 50%,transparent),radial-gradient(1.4px 1.4px at 84% 58%,#fff 50%,transparent),radial-gradient(1px 1px at 30% 70%,#fffa 50%,transparent),radial-gradient(1px 1px at 58% 36%,#fff9 50%,transparent),linear-gradient(165deg,var(--a),var(--b) 62%,var(--c));
+  box-shadow:0 calc(var(--w)*.12) calc(var(--w)*.22) calc(var(--w)*-.04) rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.07)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx .cv{box-shadow:0 calc(var(--w)*.1) calc(var(--w)*.2) calc(var(--w)*-.05) rgba(70,40,10,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+#auth-gate .lv-fx .cv b{position:absolute;left:11%;bottom:11%;width:var(--tw,58%);height:4.2%;border-radius:2px;background:rgba(255,246,230,.62)}
+#auth-gate .lv-fx .cv b::after{content:"";position:absolute;left:0;top:190%;width:58%;height:70%;border-radius:2px;background:rgba(255,246,230,.3)}
+#auth-gate .lv-fx .cv.ac{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 85%,#fff),0 0 calc(var(--w)*.28) color-mix(in srgb,var(--acc) 55%,transparent)}
+#auth-gate .lv-fx .cv i{position:absolute;display:block}
+#auth-gate .lv-fx .cv .pl{left:var(--x,26%);top:var(--y,16%);width:var(--s,48%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--p1),var(--p2) 70%,color-mix(in srgb,var(--p2) 60%,#000))}
+#auth-gate .lv-fx .cv .pl::after{content:"";position:absolute;left:-36%;top:34%;width:172%;height:32%;border-radius:50%;border:calc(var(--w)*.016) solid color-mix(in srgb,var(--p1) 70%,#c9a074);transform:rotate(-14deg);border-top-color:transparent}
+#auth-gate .lv-fx .cv .pl.sem::after{display:none}
+#auth-gate .lv-fx .cv .ec{left:28%;top:17%;width:44%;aspect-ratio:1;border-radius:50%;background:#07060c;box-shadow:0 0 0 calc(var(--w)*.012) #ffe9c4,0 0 calc(var(--w)*.09) calc(var(--w)*.02) #ffbf80}
+#auth-gate .lv-fx .cv .mo{left:32%;top:18%;width:38%;aspect-ratio:1;border-radius:50%;box-shadow:inset calc(var(--w)*-.075) calc(var(--w)*-.03) 0 0 #efe6d6}
+#auth-gate .lv-fx .cv .co{left:16%;top:56%;width:70%;height:2.2%;border-radius:9px;transform-origin:100% 50%;transform:rotate(-48deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75))}
+#auth-gate .lv-fx .cv .or{left:50%;top:40%;width:var(--s,120%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scaleY(.42);border:1px solid rgba(255,255,255,.32)}
+#auth-gate .lv-fx .cv .sol{left:41%;top:35%;width:18%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe7a8,#f2a94b)}
+#auth-gate .lv-fx .cv .nb{inset:0;background:radial-gradient(60% 40% at 60% 40%,color-mix(in srgb,var(--p1) 55%,transparent),transparent 70%)}
+/* véu: escurece o fundo e abre a área da logo e da manchete; brilho violeta atrás dos cartões */
+#auth-gate .lv-fx-veu{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 44% at 64% 46%,color-mix(in srgb,var(--glow) 24%,transparent),transparent 72%),
+    radial-gradient(62% 40% at 0% 100%,var(--fundo) 30%,color-mix(in srgb,var(--fundo) 70%,transparent) 60%,transparent 100%),
+    radial-gradient(40% 30% at 4% 4%,var(--fundo) 35%,transparent 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--fundo) 55%,transparent),color-mix(in srgb,var(--fundo) 30%,transparent) 40%,color-mix(in srgb,var(--fundo) 70%,transparent))}
+html:not([data-theme="dark"]) #auth-gate .lv-fx-veu{background:radial-gradient(40% 44% at 64% 46%,color-mix(in srgb,var(--glow) 16%,transparent),transparent 72%),
+    radial-gradient(62% 42% at 0% 100%,var(--fundo) 34%,color-mix(in srgb,var(--fundo) 75%,transparent) 62%,transparent 100%),
+    radial-gradient(42% 32% at 4% 4%,var(--fundo) 38%,transparent 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--fundo) 45%,transparent),color-mix(in srgb,var(--fundo) 18%,transparent) 45%,color-mix(in srgb,var(--fundo) 60%,transparent))}
+#auth-gate .lv-fx-ceu{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+#auth-gate .lv-fx-ceu circle{fill:var(--ink)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx-ceu{opacity:.4}
+#auth-gate .lv-fx-ceu .tw{animation:lvFxTw 4.5s ease-in-out infinite}
+#auth-gate .lv-fx-ceu .tw:nth-child(3n){animation-delay:-1.6s}#auth-gate .lv-fx-ceu .tw:nth-child(3n+1){animation-delay:-3.1s}
+@keyframes lvFxTw{0%,100%{opacity:1}50%{opacity:.25}}
+#auth-gate .lv-fx::after{content:"";position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 50%,transparent) 30%,color-mix(in srgb,var(--acc) 50%,transparent) 70%,transparent);pointer-events:none}
+/* palco: composição desenhada numa tela de 1200x960 e escalada por igual para caber no painel */
+#auth-gate .lv-fx-st{position:absolute;left:50%;top:50%;width:min(100cqw,calc(100cqh * 1.25));aspect-ratio:1200/960;transform:translate(-50%,-50%);container-type:inline-size;--u:calc(100cqw / 1200)}
+#auth-gate .lv-fx-logo{position:absolute;left:calc(var(--u)*70);top:calc(var(--u)*52);width:calc(var(--u)*270);aspect-ratio:497/220;background:var(--logo) left center/contain no-repeat;filter:drop-shadow(0 4px 24px color-mix(in srgb,var(--fundo) 90%,transparent))}
+#auth-gate .lv-fx h1{position:absolute;left:calc(var(--u)*70);bottom:calc(var(--u)*58);margin:0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:calc(var(--u)*96);line-height:.98;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;text-shadow:0 2px 30px var(--fundo),0 0 60px var(--fundo)}
+#auth-gate .lv-fx h1 em{font-style:italic;font-weight:500;color:var(--acc)}
+/* anel de órbita e constelação atrás dos cartões */
+#auth-gate .lv-fx-anel{position:absolute;left:calc(var(--u)*330);top:calc(var(--u)*250);width:calc(var(--u)*900);height:calc(var(--u)*330);border-radius:50%;border:1px solid color-mix(in srgb,var(--acc) 34%,transparent);transform:rotate(-16deg);pointer-events:none}
+#auth-gate .lv-fx-anel::after{content:"";position:absolute;left:9%;top:79%;width:calc(var(--u)*14);aspect-ratio:1;border-radius:50%;background:var(--acc);box-shadow:0 0 14px 3px color-mix(in srgb,var(--acc) 70%,transparent)}
+#auth-gate .lv-fx-fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#auth-gate .lv-fx-fios path{fill:none;stroke:var(--acc);stroke-width:1.1;stroke-opacity:.5;stroke-dasharray:2 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+/* cartões dos diferenciais: recortes do app, retos ou quase retos para o texto ficar nítido */
+#auth-gate .lv-fx-c{position:absolute;margin:0;transform:rotate(var(--r,0deg)) translateZ(0);backface-visibility:hidden;animation:lvFxFlut var(--ft,9s) ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes lvFxFlut{0%,100%{transform:translateY(0) rotate(var(--r,0deg)) translateZ(0)}50%{transform:translateY(calc(var(--fa,1) * var(--u) * -7)) rotate(var(--r,0deg)) translateZ(0)}}
+#auth-gate .lv-fx-c::after{content:"";position:absolute;left:10%;right:10%;bottom:calc(var(--u)*-34);height:calc(var(--u)*48);z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent);filter:blur(calc(var(--u)*8));opacity:.75;pointer-events:none}
+#auth-gate .lv-fx-c.pro::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 60%,transparent),transparent)}
+#auth-gate .lv-fx-c .im{display:block;overflow:hidden;background:var(--o);border-radius:calc(var(--u)*20);
+  box-shadow:0 0 0 1px rgba(255,255,255,.13),0 0 70px -18px color-mix(in srgb,var(--glow) 60%,transparent),0 30px 60px -18px rgba(0,0,0,.75),0 10px 24px -8px rgba(0,0,0,.5)}
+#auth-gate .lv-fx-c .im.pn{background:var(--p);padding:calc(var(--u)*9) calc(var(--u)*8)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx-c .im{box-shadow:0 0 0 1px var(--pb),0 30px 60px -20px rgba(70,40,10,.42),0 8px 20px -8px rgba(70,40,10,.25)}
+#auth-gate .lv-fx-c.pro .im{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 65%,transparent),0 0 90px -10px color-mix(in srgb,var(--acc) 42%,transparent),0 40px 80px -20px rgba(0,0,0,.8)}
+html:not([data-theme="dark"]) #auth-gate .lv-fx-c.pro .im{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--acc) 70%,transparent),0 0 70px -14px color-mix(in srgb,var(--acc) 45%,transparent),0 34px 70px -22px rgba(70,40,10,.5)}
+#auth-gate .lv-fx-c .pi{display:block;background:var(--p);border:1px solid var(--pb);border-radius:calc(var(--u)*14);padding:calc(var(--u)*8) calc(var(--u)*7)}
+#auth-gate .lv-fx-c .sg{display:block;overflow:hidden}
+#auth-gate .lv-fx-c .sg img{display:block;max-width:none;height:auto;user-select:none;-webkit-user-drag:none}
+html[data-theme="dark"] #auth-gate .lv-fx-c .sg img.cl,html:not([data-theme="dark"]) #auth-gate .lv-fx-c .sg img.es{display:none}
+/* rótulos editoriais com estrela de 4 pontas (os fios da constelação partem delas) */
+#auth-gate .lv-fx-lb{position:absolute;display:flex;align-items:center;gap:.42em;white-space:nowrap;margin:0;z-index:6;
+  font:italic 500 max(15px,calc(var(--u)*28))/1 'Fraunces',Georgia,serif;letter-spacing:-.005em;color:var(--ink);
+  text-shadow:0 1px 14px var(--fundo),0 0 26px var(--fundo),0 0 4px var(--fundo)}
+#auth-gate .lv-fx-lb::before{content:"";width:.78em;height:.78em;flex:none;margin-left:-.39em;background:var(--acc);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px var(--acc))}
+#auth-gate .lv-fx-lb.pro{font-size:max(16.5px,calc(var(--u)*32));color:color-mix(in srgb,var(--acc) 30%,var(--ink))}
+/* posições na tela de 1200x960 (left/top do rótulo = centro da estrela) */
+#auth-gate .lv-fx-c.orb{--r:1.6deg;--ft:10s;width:calc(var(--u)*360);left:calc(var(--u)*800);top:calc(var(--u)*100);z-index:2}
+#auth-gate .lv-fx-c.met{--r:-3deg;--ft:11s;--fd:-2s;--fa:.8;width:calc(var(--u)*196);left:calc(var(--u)*486);top:calc(var(--u)*92);z-index:1}
+#auth-gate .lv-fx-c.spo{--r:-1deg;--ft:8s;--fd:-3s;--fa:1.2;width:calc(var(--u)*404);left:calc(var(--u)*70);top:calc(var(--u)*278);z-index:3}
+#auth-gate .lv-fx-c.jun{--r:.8deg;--ft:9.5s;--fd:-6s;width:calc(var(--u)*452);left:calc(var(--u)*530);top:calc(var(--u)*510);z-index:4}
+#auth-gate .lv-fx-c.res{--r:-1.4deg;--ft:9s;--fd:-5s;width:calc(var(--u)*370);left:calc(var(--u)*790);top:calc(var(--u)*800);z-index:5}
+#auth-gate .lv-fx-lb.orb{left:calc(var(--u)*818);top:calc(var(--u)*62)}
+#auth-gate .lv-fx-lb.met{left:calc(var(--u)*500);top:calc(var(--u)*58)}
+#auth-gate .lv-fx-lb.spo{left:calc(var(--u)*88);top:calc(var(--u)*244)}
+#auth-gate .lv-fx-lb.jun{left:calc(var(--u)*546);top:calc(var(--u)*478)}
+#auth-gate .lv-fx-lb.res{left:calc(var(--u)*806);top:calc(var(--u)*768)}
+#auth-gate .lv-fx-lb{transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){#auth-gate .lv-fx-col,#auth-gate .lv-fx-ceu .tw,#auth-gate .lv-fx-c{animation:none!important}}
 
-#auth-gate > .box{position:relative;align-self:center;justify-self:center;box-sizing:border-box;width:min(410px,100% - 5rem)!important;max-width:410px!important;margin:3rem auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#auth-gate > .box{position:relative;align-self:center;justify-self:center;box-sizing:border-box;width:min(400px,100% - 5rem)!important;max-width:400px!important;margin:3rem auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #auth-gate .gate-brand{display:none!important}
 #auth-gate .box > .form::before{content:"";display:block;width:56px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 0%,transparent));margin-bottom:.35rem}
 #auth-gate .box h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:2.15rem;line-height:1.12;letter-spacing:-.014em;margin:0;color:var(--ink)}
-#auth-gate .box .form > p.hint:not(.lv-msg):not(.lv-ceu-sub){display:none}
-#auth-gate .box .form > p.lv-ceu-sub{display:block;margin:-.2rem 0 .9rem;font-size:1rem;line-height:1.5;color:var(--ink-2)}
-#auth-gate .lv-ceu-sub span + span,#auth-gate .form:has(> label:not(.hidden) input[name=name]) .lv-ceu-sub span:first-child{display:none}
-#auth-gate .form:has(> label:not(.hidden) input[name=name]) .lv-ceu-sub span + span{display:inline}
-#auth-gate .form:has(> button.hidden) .lv-ceu-sub{display:none!important}
+#auth-gate .box .form > p.hint:not(.lv-msg):not(.lv-fx-sub){display:none!important}
+#auth-gate .box .form > p.lv-fx-sub{display:block;margin:-.2rem 0 .9rem;font-size:1rem;line-height:1.5;color:var(--ink-2)}
+#auth-gate .lv-fx-sub span + span,#auth-gate .form:has(> label:not(.hidden) input[name=name]) .lv-fx-sub span:first-child{display:none}
+#auth-gate .form:has(> label:not(.hidden) input[name=name]) .lv-fx-sub span + span{display:inline}
+#auth-gate .form:has(> button.hidden) .lv-fx-sub{display:none!important}
 #auth-gate .box label{font-weight:700;font-size:.92rem}
 #auth-gate .box input:not([type=checkbox]){min-height:3rem!important;border:1.5px solid color-mix(in srgb,var(--ink) 40%,var(--panel))!important;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,var(--panel))!important;color:var(--ink)}
 html:not([data-theme="dark"]) #auth-gate .box input:not([type=checkbox]){border-color:color-mix(in srgb,var(--ink) 56%,var(--panel))!important}
 #auth-gate .box input:not([type=checkbox]):hover{border-color:color-mix(in srgb,var(--ink) 55%,var(--panel))!important}
 #auth-gate .box input:not([type=checkbox]):focus{border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)!important;outline:none!important}
 #auth-gate .box :is(input[type=checkbox],button,a):focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
-#auth-gate .lv-ceu-cta:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #auth-gate .box .form > p.hint.lv-msg{margin:-.75rem 0 0;min-height:1.35em}
 #auth-gate .box button.primary{min-height:3.1rem;font-size:1.04rem;font-weight:800}
 #auth-gate .box .form > button:not(.primary):not(.lv-notme){min-height:2.9rem}
 #auth-gate .box .form > button.lv-notme{width:auto!important;justify-self:start;min-height:0!important;margin:-.35rem 0 .1rem!important;padding:.25rem 0!important;background:none!important;border:0!important;box-shadow:none!important;color:color-mix(in srgb,var(--acc) 80%,var(--ink))!important;font-size:.9rem;font-weight:800}
 #auth-gate .box:has(> .form > label:not(.hidden) input[name=name]){margin:2rem auto!important}
-#auth-gate .box:has(> .form > label:not(.hidden) input[name=name]) .lv-ceu-nota,#auth-gate .box:has(> .form > button.hidden) .lv-ceu-nota{display:none}
-#auth-gate .lv-ceu-nota{display:flex;align-items:flex-start;gap:.6rem;margin:1.5rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--ink-2)}
-#auth-gate .lv-ceu-nota b{color:var(--ink);font-weight:800}
-#auth-gate .lv-ceu-nota svg{width:16px;height:16px;flex:none;margin-top:.17rem;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#auth-gate .lv-ceu-legal{display:flex;gap:.5rem;margin:1.1rem 0 0;font-size:.82rem;color:var(--ink-2)}
-#auth-gate .lv-ceu-legal a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;font-weight:700;border-radius:4px}
-#auth-gate .lv-ceu-legal a:hover{color:var(--ink)}
+#auth-gate .lv-fx-legal{display:block;margin:1.4rem 0 0;font-size:.82rem;color:var(--ink-2)}
+#auth-gate .lv-fx-legal a{color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;font-weight:700;border-radius:4px}
+#auth-gate .lv-fx-legal a:hover{color:var(--ink)}
 }`;
-  { let st = document.getElementById('lv-ceu-css'); if (!st) { st = document.createElement('style'); st.id = 'lv-ceu-css'; document.head.append(st); } st.textContent = CSS; }
+  // versões anteriores saem: o estilo delas é removido, o carrossel da r3c para e os enfeites ficam escondidos
+  ['lv-ceu-css', 'lv-gal-css', 'lv-pc-css', 'lv-dst-css', 'lv-cst-css', 'lv-hf-css'].forEach((id) => document.getElementById(id)?.remove());
+  if (window.__lvHfInt) { clearInterval(window.__lvHfInt); window.__lvHfInt = null; }
+  { let st = document.getElementById('lv-fx-css'); if (!st) { st = document.createElement('style'); st.id = 'lv-fx-css'; document.head.append(st); } st.textContent = CSS; }
 
-  // céu: estrelas com semente fixa (o desenho é sempre o mesmo), anéis de carta celeste e um planeta que passeia devagar
-  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  let estrelas = ''; for (let i = 0; i < 150; i++) { const x = (rnd() * 1000).toFixed(1), y = (rnd() * 1000).toFixed(1), r = (rnd() < .86 ? .6 + rnd() * .9 : 1.6 + rnd() * .9).toFixed(2), o = (.25 + rnd() * .65).toFixed(2); estrelas += `<circle class="s${rnd() < .12 ? ' tw' : ''}" cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`; }
-  const CEU = `<svg class="lv-ceu-ceu" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <circle class="r" cx="1080" cy="140" r="300"/><circle class="r d" cx="1080" cy="140" r="430"/><circle class="r" cx="1080" cy="140" r="600"/><circle class="r d" cx="1080" cy="140" r="790"/>${estrelas}
-    <g class="pl"><circle class="h" cx="1080" cy="570" r="14"/><circle cx="1080" cy="570" r="6"/><ellipse cx="1080" cy="570" rx="12.5" ry="3.8" transform="rotate(-18 1080 570)"/></g></svg>`;
-  // constelação do Livro Aberto: as estrelas desenham as duas páginas e a lombada; as do meio da lombada brilham
-  const pts = (a) => a.map(([x, y, r = 2.2, b]) => (b ? `<circle class="h" cx="${x}" cy="${y}" r="${r * 2.6}"/>` : '') + `<circle class="${b ? 'b' : ''}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
-  const CONST = `<svg class="lv-ceu-const" viewBox="0 0 300 200" aria-hidden="true" focusable="false">
-    <path d="M150 70 L88 44 L20 58 L22 170 L90 158 L150 186 Z M150 70 L212 44 L280 58 L278 170 L210 158 L150 186"/>
-    <path class="f" d="M44 88 L118 80 M46 112 L120 106 M48 136 L104 132 M182 80 L256 88 M180 106 L254 112 M196 132 L252 136"/>
-    ${pts([[150, 70, 3.2, 1], [88, 44, 2.4], [20, 58, 2.6], [22, 170, 2.2], [90, 158, 2], [150, 186, 3, 1], [212, 44, 2.4], [280, 58, 2.6], [278, 170, 2.2], [210, 158, 2], [118, 80, 1.5], [256, 88, 1.5]])}</svg>`;
-  const ESTRELA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg>';
-  const IC = {
-    estante: '<path d="M4 4v16M8 4v16M12 6l4 14M18 4v16M3 20h18"/>',
-    orbita: '<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="3.2"/>',
-    spoiler: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>',
-    juntos: '<path d="M3 6.5C5.5 5.5 8.5 5.5 12 7c3.5-1.5 6.5-1.5 9-.5V18c-2.5-1-5.5-1-9 .5C8.5 17 5.5 17 3 18Z"/><path d="M12 7v11.5"/>',
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let estrelas = ''; for (let i = 0; i < 110; i++) { const x = (rnd() * 1000).toFixed(1), y = (rnd() * 1000).toFixed(1), r = (rnd() < .85 ? .5 + rnd() * .8 : 1.4 + rnd() * .8).toFixed(2), o = (.2 + rnd() * .6).toFixed(2); estrelas += `<circle class="${rnd() < .14 ? 'tw' : ''}" cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`; }
+  const CEU = `<svg class="lv-fx-ceu" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${estrelas}</svg>`;
+
+  // galáxia de capas desenhadas (sem fotos do app)
+  const CEUS = [['#2b3a86', '#22185a', '#2a1036'], ['#4a2a86', '#2a1550', '#1c0c2a'], ['#1d2c6b', '#14183f', '#2b1440'], ['#7a2e2a', '#4a1a26', '#22101c'],
+    ['#163e57', '#10243f', '#1a1236'], ['#6b5a2e', '#3a2a3a', '#1a1630'], ['#3a1f5e', '#5a2048', '#1a0c22'], ['#25476b', '#3b2a6b', '#160f2c']];
+  const PLAN = [['#f1e98a', '#a6a640'], ['#f3b98a', '#b0603c'], ['#bfe0ff', '#4a74c0'], ['#f6d6a0', '#c48a4a'], ['#d9b8ff', '#7b52c4']];
+  const motivo = (k) => {
+    const [p1, p2] = PLAN[Math.floor(rnd() * PLAN.length)];
+    if (k === 0) return `<i class="pl" style="--p1:${p1};--p2:${p2};--x:${18 + rnd() * 18 | 0}%;--y:${12 + rnd() * 10 | 0}%;--s:${44 + rnd() * 16 | 0}%"></i>`;
+    if (k === 1) return '<i class="ec"></i>';
+    if (k === 2) return '<i class="mo"></i>';
+    if (k === 3) return '<i class="co"></i>';
+    if (k === 4) return '<i class="or" style="--s:120%"></i><i class="or" style="--s:84%"></i><i class="or" style="--s:50%"></i><i class="sol"></i>';
+    return `<i class="nb" style="--p1:${p1}"></i><i class="pl sem" style="--p1:${p1};--p2:${p2};--x:56%;--y:20%;--s:22%"></i>`;
   };
-  const ITENS = [
-    ['estante', 'Biblioteca', 'Sua estante inteira', 'Estantes, status e notas do seu jeito.'],
-    ['orbita', 'Metas e Órbita', 'Seu ritmo, à vista', 'Meta do ano, prazos e dias seguidos.'],
-    ['spoiler', 'Sem spoiler', 'Conversa sem susto', 'Avaliações só até onde você leu.'],
-    ['juntos', 'Leitura conjunta', 'Ler em boa companhia', 'Leia com amizades e empreste livros.'],
-  ];
-  const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  let nc = 0; const ORD = [0, 1, 2, 4, 3, 0, 5, 1, 2, 0, 4, 5];
+  const capa = () => { const i = nc++; const [a, b, c] = CEUS[(i * 3) % CEUS.length];
+    return `<div class="cv${i % 7 === 3 ? ' ac' : ''}" style="--a:${a};--b:${b};--c:${c};--tw:${44 + rnd() * 30 | 0}%">${motivo(ORD[i % ORD.length])}<b></b></div>`; };
+  const MURAL = '<div class="lv-fx-palco" aria-hidden="true"><div class="lv-fx-mural">' + Array.from({ length: 12 }, () => {
+    const seq = Array.from({ length: 7 }, capa).join(''); return `<div class="lv-fx-col">${seq}${seq}</div>`; }).join('') + '</div></div>';
+
+  // recorte de um pedaço da imagem (coordenadas na imagem de 720px de largura); versão Papel no tema claro, escura no escuro
+  const pct = (n) => (+n.toFixed(4)) + '%';
+  const sg = (nome, x, y, w, h) => {
+    const st = `width:${pct(72000 / w)};margin:${pct(-y * 100 / w)} 0 0 ${pct(-x * 100 / w)}`;
+    return `<span class="sg" style="aspect-ratio:${w}/${h}"><img class="es" alt="" draggable="false" decoding="async" src="img/login_dif_${nome}_escuro.webp" style="${st}"><img class="cl" alt="" draggable="false" decoding="async" src="img/login_dif_${nome}_claro.webp" style="${st}"></span>`;
+  };
+  const fig = (cls, inner) => `<figure class="lv-fx-c ${cls}" aria-hidden="true">${inner}</figure>`;
+  const lb = (cls, txt) => `<p class="lv-fx-lb ${cls}" aria-hidden="true">${txt}</p>`;
+  const CARDS = '<div class="lv-fx-anel" aria-hidden="true"></div>'
+    // constelação: fios entre as estrelas dos rótulos (passam atrás dos cartões)
+    + '<svg class="lv-fx-fios" viewBox="0 0 1200 960" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M500 58 L818 62 L546 478 L806 768 M88 244 L250 430 L546 478"/></svg>'
+    // Sua órbita: cabeçalho "25 dias em órbita" + dias da semana + semanas 2 a 5 (sem a navegação do mês, a semana vazia, o dia 30 e a legenda)
+    + fig('orb pro', `<span class="im">${sg('orbita', 0, 0, 720, 156)}<span class="pi" style="margin:0 calc(var(--u)*11) calc(var(--u)*11)">${sg('orbita', 44, 316, 632, 34)}${sg('orbita', 44, 466, 632, 478)}</span></span>`)
+    // Meta diária: só o anel 11/16
+    + fig('met', `<span class="im">${sg('meta', 178, 22, 364, 360)}</span>`)
+    // Sem spoiler: o post do Rui, sem a moldura externa
+    + fig('spo', `<span class="im pn">${sg('spoiler', 30, 28, 660, 470)}</span>`)
+    // Leitura conjunta: quem está em que página + comentário do Rui travado por página
+    + fig('jun', `<span class="im" style="padding:calc(var(--u)*4) calc(var(--u)*10) calc(var(--u)*10)">${sg('junto', 30, 22, 660, 112)}<span class="pi" style="margin-top:calc(var(--u)*6)">${sg('junto', 30, 584, 660, 186)}</span></span>`)
+    // Ressaca literária: termômetro sem o título (o rótulo já diz)
+    + fig('res', `<span class="im pn">${sg('ressaca', 30, 80, 660, 104)}</span>`)
+    + lb('orb pro', 'Sua órbita') + lb('met', 'Meta diária') + lb('spo', 'Sem spoiler') + lb('jun', 'Leitura conjunta') + lb('res', 'Ressaca literária');
 
   const formDo = (g) => g.querySelector(':scope > .box > .form');
-  const alternar = (g) => { const f = formDo(g); return f && [...f.querySelectorAll(':scope > button:not(.primary)')].find((b) => !b.classList.contains('lv-notme')); };
   const montar = () => {
     const g = document.getElementById('auth-gate'); if (!g) return;
-    if (!g.querySelector(':scope > .lv-ceu')) {
-      const a = document.createElement('aside'); a.className = 'lv-ceu'; a.setAttribute('aria-label', 'Sobre o Livroverso');
-      a.innerHTML = CEU + CONST
-        + '<div class="lv-ceu-topo"><div class="lv-ceu-logo" role="img" aria-label="Livroverso"></div></div>'
-        + `<div class="lv-ceu-meio"><span class="lv-ceu-selo">${ESTRELA}Organizador de leituras</span>`
-        + '<h1>Cada livro lido acende <em>uma estrela.</em></h1>'
-        + '<p class="lv-ceu-lede">O Livroverso guarda a sua história de leitura: o que você já leu, o que está lendo agora e o que vem depois.</p>'
-        + `<button type="button" class="lv-ceu-cta">Criar minha conta${SETA}</button>`
-        + `<ul class="lv-ceu-lista">${ITENS.map(([k, e, t, s]) => `<li><span class="k"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[k]}</svg>${e}</span><b>${t}</b><small>${s}</small></li>`).join('')}</ul>`
-        + '<p class="lv-ceu-pe"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></svg><span><b>Uma conta só.</b> Os mesmos livros e anotações no celular e no computador.</span></p></div>';
-      a.querySelector('.lv-ceu-cta').addEventListener('click', () => {
-        const b = alternar(g); if (b && /criar/i.test(b.textContent)) b.click();
-        setTimeout(() => { const n = g.querySelector('input[name=name]'); try { if (n) n.focus(); } catch {} }, 30);
-      });
+    if (!g.querySelector(':scope > .lv-fx')) {
+      const a = document.createElement('aside'); a.className = 'lv-fx'; a.setAttribute('aria-label', 'Livroverso');
+      a.innerHTML = MURAL + '<div class="lv-fx-veu" aria-hidden="true"></div>' + CEU
+        + '<div class="lv-fx-st"><div class="lv-fx-logo" role="img" aria-label="Livroverso"></div>'
+        + CARDS + '<h1>Seu <em>universo</em><br>de livros.</h1></div>';
       g.prepend(a);
     }
     const box = g.querySelector(':scope > .box'), form = formDo(g);
     if (form) {
       const h3 = form.querySelector(':scope > h3'); if (h3 && !h3.hasAttribute('aria-level')) h3.setAttribute('aria-level', '2');
-      if (h3 && !form.querySelector(':scope > .lv-ceu-sub')) {
-        const s = document.createElement('p'); s.className = 'hint lv-ceu-sub';
-        s.innerHTML = '<span>Que bom ter você de volta. Continue de onde parou.</span><span>Comece sua biblioteca em poucos passos.</span>';
+      if (h3 && !form.querySelector(':scope > .lv-fx-sub')) {
+        const s = document.createElement('p'); s.className = 'hint lv-fx-sub';
+        s.innerHTML = '<span>Que bom ter você de volta.</span><span>Sua biblioteca começa aqui.</span>';
         h3.after(s);
       }
     }
-    if (box && !box.querySelector(':scope > .lv-ceu-nota')) {
-      const n = document.createElement('p'); n.className = 'lv-ceu-nota';
-      n.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v4.5h16V15"/></svg><span><b>Já usava outro app?</b> Depois de entrar, traga seu histórico do Goodreads ou do StoryGraph.</span>';
-      box.append(n);
-    }
-    if (box && !box.querySelector(':scope > .lv-ceu-legal')) {
-      const l = document.createElement('p'); l.className = 'lv-ceu-legal';
+    if (box && !box.querySelector(':scope > .lv-fx-legal')) {
+      const l = document.createElement('p'); l.className = 'lv-fx-legal';
       l.innerHTML = '<a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>';
       box.append(l);
-    } else if (box) { const l = box.querySelector(':scope > .lv-ceu-legal'); if (l !== box.lastElementChild) box.append(l); }
+    } else if (box) { // fica depois do formulário; só move se algo do app entrou depois dele (enfeites de outras versões não contam)
+      const l = box.querySelector(':scope > .lv-fx-legal'); let n = l.nextElementSibling, mover = false;
+      while (n) { if (!/(^|\s)lv-/.test(n.className || '')) { mover = true; break; } n = n.nextElementSibling; }
+      if (mover) box.append(l); }
   };
   // texto do @ sem gênero, em qualquer tamanho de tela (login e folhas, como a de editar perfil); troca só o texto
   const VELHO = 'É como seus amigos te acham.', NOVO = 'É assim que as pessoas encontram você.';
@@ -34871,9 +34921,9 @@ html:not([data-theme="dark"]) #auth-gate .box input:not([type=checkbox]){border-
   let agendado = false;
   const tudo = () => { if (agendado) return; agendado = true; queueMicrotask(() => { agendado = false; try {
     montar(); const g = document.getElementById('auth-gate'); neutro(g); document.querySelectorAll('body > .sheet').forEach(neutro);
-    if (g && g.__lvCeuObs !== true) { g.__lvCeuObs = true; new MutationObserver(tudo).observe(g, { childList: true, subtree: true }); }
+    if (g && g.__lvFxObs !== true) { g.__lvFxObs = true; new MutationObserver(tudo).observe(g, { childList: true, subtree: true }); }
   } catch (err) { console.warn(err); } }); };
-  if (!window.__lvCeuObs) { window.__lvCeuObs = new MutationObserver(tudo); window.__lvCeuObs.observe(document.body, { childList: true }); }
+  if (!window.__lvFxObs) { window.__lvFxObs = new MutationObserver(tudo); window.__lvFxObs.observe(document.body, { childList: true }); }
   tudo();
 }
 // --- zzzzz_v2_orelha_limite.js ---
