@@ -25,6 +25,8 @@ button{font:inherit;font-weight:800;min-height:48px;padding:0 1.3rem;border-radi
 button.dng{background:var(--dng);border-color:var(--dng);color:var(--on-dng)}
 button:disabled{opacity:.5;cursor:default}
 .msg{margin-top:.8rem;font-size:.92rem}.msg.err{color:var(--dng)}.msg.ok{color:var(--ok)}
+.gg{margin:0 0 .4rem}.gg-btn{display:flex;justify-content:center;min-height:44px}
+.gg-or{display:flex;align-items:center;gap:.7rem;margin:1rem 0 .2rem;font-size:.85rem;color:var(--ink-2)}.gg-or::before,.gg-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .sub{color:var(--ink-2);font-size:.9rem}.falta{background:var(--mark);padding:0 .25rem;border-radius:4px}
 </style>
 </head>
@@ -40,6 +42,12 @@ button:disabled{opacity:.5;cursor:default}
 <p>Se você não tem mais o app, entre com a sua conta aqui e confirme a exclusão.</p>
 
 <div class="box" id="passo1">
+<div class="gg" id="gg" hidden>
+<p class="sub">Conta criada com o Google (sem senha)? Entre pelo Google:</p>
+<div class="gg-btn" id="gg-btn"></div>
+<p class="msg" id="m-gg" role="status"></p>
+<div class="gg-or" role="separator">ou com e-mail e senha</div>
+</div>
 <form id="f-login" autocomplete="on">
 <label for="login">E-mail ou @usuário</label>
 <input type="text" id="login" name="username" autocomplete="username" required>
@@ -108,6 +116,27 @@ button:disabled{opacity:.5;cursor:default}
     m.className = 'msg err';
     m.textContent = r.status === 429 ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : r.status === 0 ? 'Sem resposta do servidor. Confira a internet e tente de novo.' : 'E-mail, @ ou senha não conferem.';
   });
+  // Entrar com Google (28/11): conta só-Google não tem senha. Só nas origens autorizadas no Google; create: false não cria conta.
+  const GG_ORIGINS = ['https://beagyn03.github.io', 'https://livroverso-teste.beagyn03.workers.dev'];
+  const entrou = (d, quem) => { token = d.token; $('quem').textContent = (d.user && d.user.email) || quem; $('passo1').hidden = true; $('passo2').hidden = false; $('m-login').textContent = ''; $('m-gg').textContent = ''; $('conf').focus(); };
+  if (GG_ORIGINS.includes(location.origin)) {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => {
+      if (!(window.google && google.accounts && google.accounts.id)) return;
+      google.accounts.id.initialize({ client_id: '287729817483-4nmc97ij101r0jel7i5m4jtutsd73r3t.apps.googleusercontent.com', ux_mode: 'popup', auto_select: false, context: 'signin', callback: async (resp) => {
+        const m = $('m-gg'); if (!resp || !resp.credential) return;
+        m.className = 'msg'; m.textContent = 'Entrando…';
+        const r = await call('POST', '/v1/auth/google', { credential: resp.credential, create: false });
+        if (r.status === 200 && r.data && r.data.token) { entrou(r.data, ''); return; }
+        m.className = 'msg err';
+        m.textContent = r.status === 404 ? 'Não há conta do Livroverso com este Google.' : r.status === 409 ? 'Este e-mail já está ligado a outra conta Google.' : r.status === 429 ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : r.status === 0 ? 'Sem resposta do servidor. Confira a internet e tente de novo.' : 'Não foi possível entrar com o Google.';
+      } });
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches, w = Math.min(400, Math.max(220, $('passo1').clientWidth - 36));
+      google.accounts.id.renderButton($('gg-btn'), { type: 'standard', theme: dark ? 'filled_black' : 'outline', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'center', width: w, locale: 'pt-BR' });
+      $('gg').hidden = false;
+    };
+    document.head.append(s);
+  }
   const pronto = () => { $('b-del').disabled = !($('ciente').checked && $('conf').value.trim().toUpperCase() === 'EXCLUIR'); };
   $('ciente').addEventListener('change', pronto); $('conf').addEventListener('input', pronto);
   $('b-volta').addEventListener('click', () => { token = null; $('passo2').hidden = true; $('passo1').hidden = false; $('conf').value = ''; $('ciente').checked = false; pronto(); });
