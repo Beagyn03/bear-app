@@ -12,7 +12,7 @@
   { const st = document.createElement('style'); st.textContent = `
 .lv-rem{display:flex!important;align-items:center;gap:.6rem;margin:.55rem 0 .2rem!important;font-size:.88rem;font-weight:800;color:var(--ink);cursor:pointer;min-height:40px}
 .lv-rem input{width:22px!important;height:22px!important;min-height:0!important;margin:0!important;flex:none;accent-color:var(--acc)}
-.lv-who{display:flex;align-items:center;gap:.75rem;margin:.3rem 0 .6rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+.lv-who{cursor:pointer;display:flex;align-items:center;gap:.75rem;margin:.3rem 0 .6rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
 .lv-who .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc,#fff);font-weight:900;font-size:1.15rem}
 .lv-who .t{min-width:0;display:grid;line-height:1.25}.lv-who .t small{font-size:.78rem;font-weight:700;color:var(--ink-2)}.lv-who .t b{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lv-who .t span{font-size:.85rem;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv-notme{display:block;margin:-.2rem 0 .5rem;padding:.4rem 0;min-height:40px;border:0;background:none;color:var(--acc);font:inherit;font-size:.88rem;font-weight:800;text-decoration:underline;cursor:pointer;text-align:left}
@@ -26,7 +26,9 @@
     let who = f.querySelector('.lv-who'), nm = f.querySelector('.lv-notme');
     if (r && !reg) {
       if (!who) {
-        who = document.createElement('div'); who.className = 'lv-who';
+        who = document.createElement('div'); who.className = 'lv-who'; who.setAttribute('role', 'button'); who.tabIndex = 0; who.title = 'Digite sua senha para entrar';
+        const foca = () => { const p = f.querySelector('input[name=password]'); if (p) { try { p.focus(); p.select(); } catch {} } };
+        who.addEventListener('click', foca); who.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); foca(); } });
         nm = document.createElement('button'); nm.type = 'button'; nm.className = 'lv-notme'; nm.textContent = 'Não é você? Usar outra conta';
         nm.addEventListener('click', () => { put(null); who.remove(); nm.remove(); if (lb) lb.hidden = false; em.value = ''; try { em.focus(); } catch {} });
         (lb || em).before(who); who.after(nm);

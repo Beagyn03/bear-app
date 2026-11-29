@@ -71,8 +71,8 @@ html[data-theme="dark"] #auth-gate.gate{--lg-bg:#18151C;--lg-bg2:#1E1A23;--lg-in
 #auth-gate .lv-lg-phone .rim{width:100%;height:100%;border-radius:calc(var(--pw) * .157);background:#050506;padding:var(--bz);position:relative}
 #auth-gate .lv-lg-phone .scr{width:100%;height:100%;border-radius:calc(var(--pw) * .128);overflow:hidden;position:relative;background:#000;isolation:isolate}
 #auth-gate .lv-lg-phone .scr img{position:absolute;left:0;bottom:0;width:var(--sw);height:var(--ih);display:block;object-fit:cover;opacity:0;transform:translate3d(0,14px,0);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);will-change:opacity,transform}
-#auth-gate .lv-lg-phone .scr img.on{opacity:1;transform:none}
-#auth-gate .lv-lg-phone .scr img.out{opacity:0;transform:translate3d(0,-14px,0)}
+#auth-gate .lv-lg-phone .scr img.on{opacity:1;transform:none;transition-delay:.32s}
+#auth-gate .lv-lg-phone .scr img.out{opacity:0;transform:translate3d(0,-14px,0);transition:opacity .3s ease,transform .4s ease}
 #auth-gate .lv-lg-phone .sb{position:absolute;left:0;right:0;top:0;height:var(--sbh);display:flex;justify-content:space-between;align-items:center;padding:0 9% 0 11%;font:600 calc(var(--pw) * .042)/1 var(--lg-sans);letter-spacing:-.01em;background:var(--sbg,#F7F0E4);color:var(--sink,#16121a);transition:background-color .7s ease,color .7s ease;z-index:2}
 #auth-gate .lv-lg-phone .sb svg{height:calc(var(--pw) * .033);width:auto;display:block}
 #auth-gate .lv-lg-phone .sb .r{display:flex;gap:calc(var(--pw) * .014);align-items:center}
@@ -82,8 +82,8 @@ html[data-theme="dark"] #auth-gate.gate{--lg-bg:#18151C;--lg-bg2:#1E1A23;--lg-in
 /* verbo */
 #auth-gate .lv-lg-verb{position:absolute;left:var(--vx);width:var(--vw);top:0;bottom:0;z-index:2}
 #auth-gate .lv-lg-verb .vb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:22px;opacity:0;transform:translate3d(0,16px,0);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-#auth-gate .lv-lg-verb .vb.on{opacity:1;transform:none;transition-delay:.12s}
-#auth-gate .lv-lg-verb .vb.out{opacity:0;transform:translate3d(0,-16px,0);transition-delay:0s}
+#auth-gate .lv-lg-verb .vb.on{opacity:1;transform:none;transition-delay:.34s}
+#auth-gate .lv-lg-verb .vb.out{opacity:0;transform:translate3d(0,-16px,0);transition:opacity .3s ease,transform .4s ease;transition-delay:0s}
 #auth-gate .lv-lg-verb .n{font:600 12px/1 var(--lg-sans);letter-spacing:.22em;color:var(--lg-amb);white-space:pre}
 #auth-gate .lv-lg-verb .h{margin:0;font-family:var(--lg-serif);font-weight:500;font-size:var(--vf,70px);letter-spacing:-.022em;line-height:.96;color:var(--lg-ink);font-variation-settings:"opsz" 144;white-space:nowrap}
 #auth-gate .lv-lg-verb .h em{font-style:normal;color:var(--lg-amb2)}
@@ -159,6 +159,8 @@ html[data-theme="dark"] #auth-gate .box .form > button.primary:hover{filter:brig
 #auth-gate .box .form > button:not(.primary):not(.lv-notme):not(.lv-eye):hover b{text-decoration:underline;text-underline-offset:3px}
 #auth-gate .box .form > button.hidden{display:none!important}
 #auth-gate .box .form > .lv-who{margin:0 0 6px!important;border-color:var(--lg-fieldline);background:color-mix(in srgb,var(--lg-amb2) 7%,var(--lg-card));border-radius:14px}
+#auth-gate .box .form > .lv-who{cursor:pointer;transition:border-color .15s,background-color .15s}
+#auth-gate .box .form > .lv-who:hover,#auth-gate .box .form > .lv-who:focus-visible{border-color:var(--lg-amb)!important;outline:none}
 #auth-gate .box .form > .lv-who .av{background:var(--lg-btn);color:var(--lg-btnink)}
 #auth-gate .box .form > button.lv-notme{width:auto!important;display:inline-flex;margin:0 0 14px!important;min-height:0!important;padding:4px 0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--lg-amb)!important;font:600 13px/1.2 var(--lg-sans)!important;text-decoration:underline;text-underline-offset:3px}
 #auth-gate .box .form > .lv-lg-termos{display:block;margin:14px 0 0!important;text-align:center;font:400 12px/1.5 var(--lg-sans);color:var(--lg-ink2)}
@@ -295,7 +297,7 @@ html[data-theme="dark"] #auth-gate .box .form > button.primary:hover{filter:brig
   const medir = (a) => {
     const g = a.parentElement; if (!g || !largo()) return;
     const W = g.clientWidth, H = g.clientHeight; if (!W || !H) return;
-    const wide = W >= 1700, est = W < 1300, R = g.style, set = (k, v) => R.setProperty(k, Math.round(v) + 'px');
+    const wide = W >= 1880, est = W < 1300, R = g.style, set = (k, v) => R.setProperty(k, Math.round(v) + 'px');
     const cw = wide ? 452 : est ? 380 : 404, cm = H < 780 ? 20 : wide ? 52 : est ? 28 : 36, cp = wide ? 56 : est ? 38 : 46; set('--cw', cw); set('--cm', cm); set('--cp', cp);
     const gx = wide ? 72 : est ? 40 : 52; set('--gx', gx);
     const sr = W - cw - cm * 2; set('--sr', sr);
@@ -320,6 +322,10 @@ html[data-theme="dark"] #auth-gate .box .form > button.primary:hover{filter:brig
     const cabe = () => { sp.style.fontSize = f + 'px'; return P.every(([v]) => v.split('<br>').every((l) => { sp.textContent = l + '.'; return sp.offsetWidth <= vw; })); };
     while (!cabe() && f > 36) f -= 2; sp.remove(); set('--vf', f);
     pinta(a);
+    // a janela do computador nunca encosta no rodapé (selos e QR): sobe e, se preciso, diminui
+    const win = a.querySelector('.lv-lg-win'), ft = a.querySelector('.lv-lg-foot');
+    if (!est && win && ft) { const top0 = 150, gr = g.getBoundingClientRect(), lim = ft.getBoundingClientRect().top - gr.top - 28, wr = win.getBoundingClientRect(), h = wr.height;
+      if (h && wr.top - gr.top + h > lim) { if (lim - h >= top0) set('--wy', lim - h); else { set('--wy', top0); set('--ww', ww * Math.max(.5, (lim - top0) / h)); } } }
   };
 
   // ---------- formulário: textos do desenho no computador (o celular segue com os textos de sempre) ----------
