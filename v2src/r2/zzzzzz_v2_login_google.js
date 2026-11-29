@@ -20,7 +20,7 @@
 #auth-gate .form:has(> button.hidden) > .lv-gg{display:none!important}
 @media (min-width:1100px){#auth-gate .box .form > .lv-gg{margin:0 0 4px!important}#auth-gate .box .form > .lv-gg .lv-gg-or{margin:18px 0 16px;font:500 12.5px/1 var(--lg-sans,inherit);color:var(--lg-ink2,var(--ink-2))}
   #auth-gate .box .form > .lv-gg .lv-gg-or::before,#auth-gate .box .form > .lv-gg .lv-gg-or::after{background:var(--lg-line,var(--line))}}
-`; document.head.append(st);
+`; if (ON) document.head.append(st); // fora das origens autorizadas o bloco não faz nada
 
   let gsi = null; // carrega o script do Google uma vez, só quando o login aparece
   const loadGsi = () => gsi || (gsi = new Promise((ok, bad) => {
