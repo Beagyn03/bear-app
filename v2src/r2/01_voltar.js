@@ -18,6 +18,8 @@
     if ([...TR.children].find((n) => n.classList && n.classList.contains('rt'))) n++; // retrospectiva do livro (tela cheia por cima de tudo)
     if (v4Full()) n++;
     if (v4Sh()) n++;
+    // página de avaliação da sessão de leitura («Você terminou!» / «Sua avaliação»): conta como camada (28/11: o voltar não fechava)
+    try { if (S.v4 && S.v4.view === 'fim' && !S.v4.sheet && V4 && V4.isConnected) n++; } catch {}
     if (TR.querySelector('.v2-pk')) n++; // folha "Qual leio agora?" do Hoje // folha da camada de leitura (ex.: Ler › Entrar no silêncio / Atualizar página): o voltar fecha a folha
     if (document.querySelector('body > .sheet')) n++;
     if (document.querySelector('body > .scn')) n++; // câmera do código de barras (24/11: o voltar não fechava)
@@ -30,6 +32,8 @@
     { const pk = TR.querySelector('.v2-pk'); if (pk) return pk.remove(); }
     { const rt = [...TR.children].find((n) => n.classList && n.classList.contains('rt')); if (rt) return rt.remove(); }
     { const f = v4Full(); if (f) return f.click(); }
+    // avaliação aberta: fecha pela própria seta (ela sabe se volta para a sessão de leitura)
+    try { if (S.v4 && S.v4.view === 'fim' && !S.v4.sheet && V4 && V4.isConnected) { const fx = V4.querySelector('[data-a=fimx]'); return fx ? fx.click() : v4Close(); } } catch {}
     if (v4Sh()) { try { return v5SheetClose(); } catch { try { return v4Close(); } catch {} } } // página cheia de Atualizar/Histórico: a seta dela sabe para onde voltar
     const sh = [...document.querySelectorAll('body > .sheet')].pop(); if (sh) return sh.remove();
     if (TR.querySelector('.bkm')) return bqClose();
