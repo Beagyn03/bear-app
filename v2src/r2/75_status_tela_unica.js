@@ -105,7 +105,7 @@ function statusSheet(e, want, after) {
         const now = Number(e.currentPage) || pg;
         if (tot && now < tot) { if (!nd) e.readLog = [...(e.readLog || []), { id: uid(), date: today, pages: tot - now }]; e.currentPage = tot; }
         if (!apply('LIDO')) return;
-        if (nd) { delete e.startedAt; delete e.finishedAt; e.noDate = true; } else { if (ini) e.startedAt = ini; e.finishedAt = fim > today ? today : fim; delete e.noDate; }
+        if (nd) { delete e.startedAt; delete e.finishedAt; e.noDate = true; } else { if (ini) e.startedAt = ini; e.finishedAt = fim > today ? today : fim; delete e.noDate; try { v2FimAjusta(e); } catch {} }
         const texto = ((ed.querySelector('.ss-rv') || {}).value || '').trim().slice(0, 2000), spk = !!(ed.querySelector('.ss-rspk') || {}).checked, prv = !!(ed.querySelector('.ss-prv') || {}).checked;
         const cleanNiv = Object.fromEntries(Object.entries(niv).filter(([, n]) => n > 0));
         if (nota || texto || ress || Object.keys(cleanNiv).length || prv) {

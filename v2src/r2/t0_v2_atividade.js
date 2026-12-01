@@ -3,6 +3,9 @@
 // (Lendo · pág., Eco · pág., Avaliou ★★★★★, Comentou, Terminou, Indicou), o texto, "quando · quem vê" e o ••• (editar/apagar).
 // Dados reais: seus posts e avaliações publicadas (GET /v1/rede?user=), seus ecos (GET /v1/me/echoes) e a estante
 // (lendo agora; terminou). Sem rede, cai na lista anterior. Na prévia "como as amizades veem" não há •••.
+// (Bia, 01/12) linha automática da atualização ("Pág. 416 de 432 · +26 páginas") vira só "Pág. 416";
+// para outras pessoas (ou com sumir=true) some, porque o progresso delas é sempre em %.
+function v2PagSo(s, sumir) { const t = String(s || '').trim(); if (!/^(Cap\. [^\n·]{1,40} · )?Pág\. \d+( de \d+)?( · \+\d+ páginas?)?( · última página!)?$/.test(t)) return s || ''; return sumir ? '' : 'Pág. ' + t.match(/Pág\. (\d+)/)[1]; }
 { const st = document.createElement('style'); st.textContent = `
 .v8atc{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.25rem;margin:.2rem 0 .7rem}
 .v8atc button{flex:0 1 auto;min-width:0;white-space:nowrap;border:1px solid var(--line);background:none;color:var(--ink-2);border-radius:99px;padding:.35rem .45rem;font:inherit;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -37,8 +40,8 @@
     }
     if (it.kind === 'rec') return { f: 'coment', c: 'in', a: it.book2 ? 'Indicou ' + esc(it.book2.title) : 'Indicou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
     if (it.kind === 'quote') return { f: 'coment', c: 'le', a: 'Trecho' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.quote ? '“' + it.quote + '”' : it.text || '', at: it.createdAt, v: it.visibility, it };
-    if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
-    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
+    if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: v2PagSo(it.text, true), at: it.createdAt, v: it.visibility, it };
+    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: v2PagSo(it.text), at: it.createdAt, v: it.visibility, it };
     return { f: 'coment', c: 'co', a: 'Comentou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
   };
   const local = () => { const L = []; let lb = []; try { lb = lib(); } catch {}

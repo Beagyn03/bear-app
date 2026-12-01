@@ -11,7 +11,7 @@
     if (it.kind === 'rec') return { f: 'coment', c: 'in', a: 'Indicou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
     if (it.kind === 'quote') return { f: 'coment', c: 'le', a: 'Trecho' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.quote ? '“' + it.quote + '”' : (it.text || ''), at: it.createdAt };
     if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
-    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
+    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: v2PagSo(it.text, true), at: it.createdAt };
     return { f: 'coment', c: 'co', a: 'Comentou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt }; };
   const F = [['tudo', 'Tudo'], ['coment', 'Comentários'], ['aval', 'Avaliações'], ['prog', 'Progresso']];
   v3Ativ = function (d, host) {

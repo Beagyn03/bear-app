@@ -14608,7 +14608,7 @@ function statusSheet(e, want, after) {
         const now = Number(e.currentPage) || pg;
         if (tot && now < tot) { if (!nd) e.readLog = [...(e.readLog || []), { id: uid(), date: today, pages: tot - now }]; e.currentPage = tot; }
         if (!apply('LIDO')) return;
-        if (nd) { delete e.startedAt; delete e.finishedAt; e.noDate = true; } else { if (ini) e.startedAt = ini; e.finishedAt = fim > today ? today : fim; delete e.noDate; }
+        if (nd) { delete e.startedAt; delete e.finishedAt; e.noDate = true; } else { if (ini) e.startedAt = ini; e.finishedAt = fim > today ? today : fim; delete e.noDate; try { v2FimAjusta(e); } catch {} }
         const texto = ((ed.querySelector('.ss-rv') || {}).value || '').trim().slice(0, 2000), spk = !!(ed.querySelector('.ss-rspk') || {}).checked, prv = !!(ed.querySelector('.ss-prv') || {}).checked;
         const cleanNiv = Object.fromEntries(Object.entries(niv).filter(([, n]) => n > 0));
         if (nota || texto || ress || Object.keys(cleanNiv).length || prv) {
@@ -20318,6 +20318,16 @@ function v6SaveFx(e, was, pg, u, uv, noTot) {
 // ---------- Terminei / Minha avaliação (página inteira, protótipo "fim") ----------
 const V4NL = { 0.5: 'Socorro, o que foi isso?', 1: 'Não foi pra mim', 1.5: 'Quase abandonei', 2: 'Fraquinho', 2.5: 'Teve seus momentos', 3: 'Bom, mas não marcou', 3.5: 'Gostei bastante', 4: 'Muito bom!', 4.5: 'Quase perfeito', 5: 'Favorito da vida!' };
 const v4Stars = (n) => [1, 2, 3, 4, 5].map((i) => `<span class="st5">★<b style="width:${n >= i ? 100 : n >= i - 0.5 ? 50 : 0}%">★</b><button data-a="fimn" data-v="${i - 0.5}" aria-label="${String(i - 0.5).replace('.', ',')} estrelas"></button><button class="r" data-a="fimn" data-v="${i}" aria-label="${i} estrelas"></button></span>`).join('');
+// (Bia, 01/12) "coloquei que terminei dia 30/11 e não refletiu no histórico e no calendário": data de término
+// mudada para antes de atualizações já registradas leva essas atualizações (páginas e diário) para o dia do término.
+// Data aproximada (Já li com ano) não mexe em nada.
+function v2FimAjusta(e) { const f = String((e && e.finishedAt) || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || e.dateApprox) return;
+  (e.readLog || []).forEach((l) => { if (l && l.date && String(l.date).slice(0, 10) > f) { l.date = f; delete l.at; } });
+  (e.diary || []).forEach((x) => { if (x && x.d && String(x.d).slice(0, 10) > f) { x.d = f; delete x.at; } }); }
+// passada única nos livros já lidos (datas trocadas antes desta correção)
+setTimeout(() => { try { const P = (db.prefs = db.prefs || {}); if (P.fimAj1) return; let n = 0;
+  lib().forEach((e) => { if (e.status !== 'LIDO') return; const a = JSON.stringify([e.readLog, e.diary]); v2FimAjusta(e); if (JSON.stringify([e.readLog, e.diary]) !== a) n++; });
+  P.fimAj1 = 1; if (n) { save(); try { renderHome(todayISO()); } catch {} } } catch {} }, 2500); // sem nada a corrigir, não salva (salvar redesenha a tela aberta)
 function v4FimOpen(e) { if (!e) return; const st = v4State(); st.view = 'fim'; st.fim = e.id; st.sheet = null;
   const r = e.review || {}; st.F = { n: Number(r.paws) || 0, fe: [...(((e.fin || {}).fe) || [])].map((k) => emoKey(k)).filter(Boolean).slice(0, 3), more: false, ress: r.ressaca === 'deu' || r.ressaca === 'curou' ? r.ressaca : '', niv: { ...(r.niveis || {}) }, sp: !!r.spoiler, spk: r.spoilerKind || 'end', spAt: r.spoilerAt || '', fav: !!r.favVida, share: (r.paws || r.texto) ? r.share !== false : false, rec: false }; // nova avaliação: não publica sem a pessoa ligar (Bia, 20/11)
   v4Root(); v4Draw(); }
@@ -20360,7 +20370,7 @@ function v4FimSave() {
   e.review = rv;
   const was = e.status;
   if (was !== 'LIDO') { S.v4noRate = true; try { setLibStatus(e, 'LIDO'); } finally { S.v4noRate = false; } }
-  if (di) e.startedAt = di; if (df) e.finishedAt = df;
+  if (di) e.startedAt = di; if (df) { e.finishedAt = df; v2FimAjusta(e); }
   // Favorito da vida: entra no Top 3 se ainda houver lugar
   if (F.fav) { try { const t = (db.prefs.taste = db.prefs.taste || {}); const bk = t.books || (t.books = []); if (!bk.some((b) => normT(b.title || b.t || '') === normT(e.title)) && bk.length < 3) bk.push({ title: e.title, author: e.author || '', cover: e.cover || '' }); } catch {} }
   save(); try { publishReview(e); } catch {}
@@ -20819,9 +20829,10 @@ function v5BmHTML(e) {
     st !== 'LENDO' && tem && v4On('emprest') ? v5li('v5lend', 'swap', 'Emprestar', 'seu exemplar, para uma amizade ou alguém de fora') : '',
     st === 'QUERO' ? v5li('v5buy', 'cart', 'Onde comprar', 'comparar preços nas lojas') : '',
     st !== 'ABANDONEI' ? v5li('sheet', 'pag', 'Trocar edição', 'capa, páginas, formato e idioma', ' data-s="v5edicao"') : '',
+    v5li('sheet', 'estante', 'Gênero', esc(e.genre && e.genre !== 'Outro' ? e.genre : 'sem gênero'), ' data-s="v5gen"'),
     typeof COVM !== 'undefined' && COVM.admin ? v5li('v5covmod', 'pen', 'Trocar capa para todos', 'moderação') : ''].filter(Boolean);
-  const maisN = { v5shelves: 'Estantes', v5junto: 'Ler junto', v5lend: 'Emprestar', v5buy: 'Onde comprar', sheet: 'Trocar edição', v5covmod: 'Trocar capa' };
-  const maisTxt = mais.map((h) => { const m = h.match(/data-a="([^"]+)"/); return m ? maisN[m[1]] : ''; }).filter(Boolean).join(' · ');
+  const maisN = { v5shelves: 'Estantes', v5junto: 'Ler junto', v5lend: 'Emprestar', v5buy: 'Onde comprar', sheet: 'Trocar edição', v5gen: 'Gênero', v5covmod: 'Trocar capa' };
+  const maisTxt = mais.map((h) => { const s = h.match(/data-s="(v5gen)"/), m = h.match(/data-a="([^"]+)"/); return s ? maisN[s[1]] : m ? maisN[m[1]] : ''; }).filter(Boolean).join(' · ');
   const open = !!v4State().v5more;
   return `<div class="v5hd"><button class="sh-bk sh-go" data-a="v5open" aria-label="Abrir página do livro">${v4cv(e)}<div style="flex:1;min-width:0;text-align:left"><h3>${esc(e.title)}</h3><span class="mut">${esc(e.author || '')}${e.author ? ' · ' : ''}${V5ST[st] || ''}${st === 'LENDO' && pg ? ' · pág. ' + pg + (tot ? ' de ' + tot : '') : ''}</span><small class="sh-lk">Ver página do livro</small></div></button><button type="button" class="v5share" data-a="sheet" data-s="v5share" aria-label="Compartilhar" title="${soc ? 'Indicar a alguém ou postar' : 'Indicar a alguém'}">${v4ic('send', 20)}</button></div>
   <div class="list">${top.filter(Boolean).join('')}
@@ -20848,6 +20859,11 @@ v4SheetHTML = function (k) {
       ${v5li('v5ul_meio', 'pause', 'Parei no meio', 'vai para Pausados, com a página onde parou.')}
       ${v5li('v5ul_nada', 'undo', 'Nem comecei', 'volta para Quero ler, sem página.')}</div>
       <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`;
+    // (Bia, 01/12) gênero editável: o automático vem da busca e às vezes erra (fantasia que o Google chama de romance)
+    if (k === 'v5gen') { const cur = e.genre || ''; return `${v5hd(e, 'Gênero', esc(e.title))}
+      <p class="mut" style="margin:0 0 8px">Vale para o resumo do mês, as estatísticas e os filtros.${e.genreAuto ? ' O atual foi escolhido sozinho pela busca.' : ''}</p>
+      <div class="list">${GENRES.filter((g) => g[0] !== 'Outro').map((g) => `<button class="li rp${g[0] === cur ? ' on' : ''}" data-a="v5genset" data-gen="${esc(g[0])}"><span class="rd2"></span><span class="t">${esc(g[0])}</span></button>`).join('')}</div>
+      <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`; }
     if (k === 'v5rm') { const msg = { QUERO: 'O livro sai do Quero ler, da Biblioteca e das suas estantes.', LENDO: 'O livro sai do Hoje e da Biblioteca, junto com páginas, trechos e anotações. Se só quer parar, use Parar de ler: pausar ou desistir guarda o histórico.', LIDO: 'O livro sai da Biblioteca, da meta do ano e das estatísticas, junto com nota, avaliação e trechos. Se marcou como lido por engano, use Não terminei.', HIBERNANDO: 'O livro sai da Biblioteca e das estatísticas, junto com páginas e trechos. Se só quer parar de ver em Pausados, use Desistir: o histórico fica.' }[e.status] || 'O livro sai da Biblioteca e das suas estantes.';
       return `${v5hd(e, 'Remover da Biblioteca?', esc(e.title))}<p class="mut" style="margin:0 0 12px">${msg}</p>
       <div class="sh-due">${v4ic('undo', 18)}<span>Nada se perde na hora: o livro fica <b>30 dias</b> em Você › Ajustes › Removidos recentemente, com tudo o que tinha, e volta com um toque.</span></div>
@@ -21010,6 +21026,7 @@ function v5V4Click(ev) {
   if (a === 'v5lend') return ext(() => exSheet(e, 'loan'));
   if (a === 'v5buy') return ext(() => whereToBuy(e));
   if (a === 'v5covmod') return ext(() => modCoverSheet(e));
+  if (a === 'v5genset') { if (!e || !d.gen) return; e.genre = d.gen; delete e.genreAuto; v5Save(); return done('Gênero: ' + d.gen); }
   if (a === 'v5shelves') return ext(() => moveToShelf(e));
   if (a === 'v5fila') { withUndo(`“${e.title}” voltou para Quero ler`, () => { setLibStatus(e, 'QUERO'); v5Save(); }); return done(); }
   if (a === 'v5pause') { withUndo(`Pausado na pág. ${libProgress(e)}`, () => { if (e.dueAt) { e.dueOff = e.dueAt; delete e.dueAt; } setLibStatus(e, 'HIBERNANDO'); v5Save(); }); return done(); }
@@ -21935,7 +21952,7 @@ openFixReads = function (filter) {
         row.querySelectorAll('.v4st button').forEach((x) => x.classList.toggle('on', +x.dataset.n <= n)); try { publishReview(e); } catch {} done(); }));
       row.querySelector('[data-a=nao]')?.addEventListener('click', () => { fxNo(e)[f] = 1; save(); toast('Tirado desta lista. Nada foi apagado'); draw(); });
       const inp = row.querySelector('input'); if (!inp) return;
-      const setDate = (k, val, approx) => { if (k === 'ini') { e.startedAt = val; if (approx) e.startApprox = true; else delete e.startApprox; } else { e.finishedAt = val; delete e.noDate; if (approx) e.dateApprox = true; else delete e.dateApprox; } };
+      const setDate = (k, val, approx) => { if (k === 'ini') { e.startedAt = val; if (approx) e.startApprox = true; else delete e.startApprox; } else { e.finishedAt = val; delete e.noDate; if (approx) e.dateApprox = true; else delete e.dateApprox; try { v2FimAjusta(e); } catch {} } };
       inp.addEventListener('change', () => { const k = inp.dataset.k, val = inp.value.trim(); if (!val) return;
         if (k === 'pag') { const n = Math.round(Number(val)); if (!(n > 0 && n < 100000)) { inp.value = ''; inp.setAttribute('aria-invalid', 'true'); return toast('Use só números, ex.: 320'); } if (Number(e.totalPages) !== n) { e.pagesOwn = 1; delete e.pagesAuto; } e.totalPages = n; return done(); }
         if (inp.type === 'text' && !/^\d{4}$/.test(val)) { inp.setAttribute('aria-invalid', 'true'); return toast('Digite o ano com 4 números'); }
@@ -23872,6 +23889,9 @@ saveQuote = function (e) {
 // (Lendo · pág., Eco · pág., Avaliou ★★★★★, Comentou, Terminou, Indicou), o texto, "quando · quem vê" e o ••• (editar/apagar).
 // Dados reais: seus posts e avaliações publicadas (GET /v1/rede?user=), seus ecos (GET /v1/me/echoes) e a estante
 // (lendo agora; terminou). Sem rede, cai na lista anterior. Na prévia "como as amizades veem" não há •••.
+// (Bia, 01/12) linha automática da atualização ("Pág. 416 de 432 · +26 páginas") vira só "Pág. 416";
+// para outras pessoas (ou com sumir=true) some, porque o progresso delas é sempre em %.
+function v2PagSo(s, sumir) { const t = String(s || '').trim(); if (!/^(Cap\. [^\n·]{1,40} · )?Pág\. \d+( de \d+)?( · \+\d+ páginas?)?( · última página!)?$/.test(t)) return s || ''; return sumir ? '' : 'Pág. ' + t.match(/Pág\. (\d+)/)[1]; }
 { const st = document.createElement('style'); st.textContent = `
 .v8atc{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.25rem;margin:.2rem 0 .7rem}
 .v8atc button{flex:0 1 auto;min-width:0;white-space:nowrap;border:1px solid var(--line);background:none;color:var(--ink-2);border-radius:99px;padding:.35rem .45rem;font:inherit;font-size:.69rem;font-weight:800;cursor:pointer}
@@ -23906,8 +23926,8 @@ saveQuote = function (e) {
     }
     if (it.kind === 'rec') return { f: 'coment', c: 'in', a: it.book2 ? 'Indicou ' + esc(it.book2.title) : 'Indicou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
     if (it.kind === 'quote') return { f: 'coment', c: 'le', a: 'Trecho' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.quote ? '“' + it.quote + '”' : it.text || '', at: it.createdAt, v: it.visibility, it };
-    if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
-    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
+    if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: v2PagSo(it.text, true), at: it.createdAt, v: it.visibility, it };
+    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: v2PagSo(it.text), at: it.createdAt, v: it.visibility, it };
     return { f: 'coment', c: 'co', a: 'Comentou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
   };
   const local = () => { const L = []; let lb = []; try { lb = lib(); } catch {}
@@ -23967,7 +23987,7 @@ saveQuote = function (e) {
     if (it.kind === 'rec') return { f: 'coment', c: 'in', a: 'Indicou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
     if (it.kind === 'quote') return { f: 'coment', c: 'le', a: 'Trecho' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.quote ? '“' + it.quote + '”' : (it.text || ''), at: it.createdAt };
     if (pct === 100) return { f: 'prog', c: 'te', a: 'Terminou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
-    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt };
+    if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: v2PagSo(it.text, true), at: it.createdAt };
     return { f: 'coment', c: 'co', a: 'Comentou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt }; };
   const F = [['tudo', 'Tudo'], ['coment', 'Comentários'], ['aval', 'Avaliações'], ['prog', 'Progresso']];
   v3Ativ = function (d, host) {
@@ -34225,7 +34245,7 @@ function lvdDatesSheet(e) { const R = V4; R.querySelectorAll('.lvdt-ov').forEach
   ov.querySelector('.ok').addEventListener('click', (ev) => { ev.stopPropagation(); const i = ov.querySelector('.lvi').value, f = done ? ov.querySelector('.lvf').value : '';
     const bad = !i ? 'Escolha a data de início.' : i > t ? 'O início não pode ser depois de hoje.' : i > first ? `Você tem leitura registrada em ${lvdBR(first)}: o início precisa ser até essa data.` : done && f && f < i ? 'O fim não pode ser antes do início.' : done && f > t ? 'O fim não pode ser depois de hoje.' : '';
     if (bad) { err.textContent = bad; err.hidden = false; return; }
-    e.startedAt = i; if ('startedTs' in e) delete e.startedTs; if (done && f) e.finishedAt = f; save(); close();
+    e.startedAt = i; if ('startedTs' in e) delete e.startedTs; if (done && f) { e.finishedAt = f; try { v2FimAjusta(e); } catch {} } save(); close();
     try { renderHome(todayISO()); } catch {} toast('Datas da leitura salvas'); v4Draw(); }); }
 // toques: seletor de dia e "Mudar datas" (antes do tratamento antigo, que abria Livro › Minha leitura)
 { let wired = null; const wire = () => { if (!V4 || wired === V4) return; wired = V4;
@@ -34344,7 +34364,7 @@ const upwSet = (U, w) => { U.who = w; U.pub = w !== 'eu'; U.vis = w === 'friends
       const inf = v4Info(e), was = Number(inf0.now) || 0, now = Number(inf.now) || 0, total = Number(inf.total) || 0, d = now - was;
       if (d === 0 && !fe.length) return r;
       const fim = total && now >= total;
-      const line = (cap ? 'Cap. ' + cap + ' · ' : '') + (total ? `Pág. ${now} de ${total}` : `Pág. ${now}`) + (d > 0 ? ` · +${d} ${d === 1 ? 'página' : 'páginas'}` : '') + (fim ? ' · última página!' : '');
+      const line = `Pág. ${now}`; void cap; void fim; // (Bia, 01/12) só a página atualizada: sem "de N" nem "+X páginas"
       const x = await sapi('POST', '/v1/posts', { kind: 'comment', text: line.slice(0, 280), feelings: fe.slice(0, 3), visibility: who === 'friends' ? 'friends' : 'public', readerPct: total ? Math.min(100, Math.round(now / total * 100)) : null,
         page: now > 0 ? Math.min(100000, now) : null, book: { title: String(e.title).slice(0, 200), author: e.author ? String(e.author).slice(0, 120) : null, cover: /^https:\/\//.test(e.cover || '') ? e.cover : null } });
       if (x && x.status >= 400) console.warn('atualização na Comunidade', x.status);

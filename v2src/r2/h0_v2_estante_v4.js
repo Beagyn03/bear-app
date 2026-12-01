@@ -189,9 +189,10 @@ function v5BmHTML(e) {
     st !== 'LENDO' && tem && v4On('emprest') ? v5li('v5lend', 'swap', 'Emprestar', 'seu exemplar, para uma amizade ou alguém de fora') : '',
     st === 'QUERO' ? v5li('v5buy', 'cart', 'Onde comprar', 'comparar preços nas lojas') : '',
     st !== 'ABANDONEI' ? v5li('sheet', 'pag', 'Trocar edição', 'capa, páginas, formato e idioma', ' data-s="v5edicao"') : '',
+    v5li('sheet', 'estante', 'Gênero', esc(e.genre && e.genre !== 'Outro' ? e.genre : 'sem gênero'), ' data-s="v5gen"'),
     typeof COVM !== 'undefined' && COVM.admin ? v5li('v5covmod', 'pen', 'Trocar capa para todos', 'moderação') : ''].filter(Boolean);
-  const maisN = { v5shelves: 'Estantes', v5junto: 'Ler junto', v5lend: 'Emprestar', v5buy: 'Onde comprar', sheet: 'Trocar edição', v5covmod: 'Trocar capa' };
-  const maisTxt = mais.map((h) => { const m = h.match(/data-a="([^"]+)"/); return m ? maisN[m[1]] : ''; }).filter(Boolean).join(' · ');
+  const maisN = { v5shelves: 'Estantes', v5junto: 'Ler junto', v5lend: 'Emprestar', v5buy: 'Onde comprar', sheet: 'Trocar edição', v5gen: 'Gênero', v5covmod: 'Trocar capa' };
+  const maisTxt = mais.map((h) => { const s = h.match(/data-s="(v5gen)"/), m = h.match(/data-a="([^"]+)"/); return s ? maisN[s[1]] : m ? maisN[m[1]] : ''; }).filter(Boolean).join(' · ');
   const open = !!v4State().v5more;
   return `<div class="v5hd"><button class="sh-bk sh-go" data-a="v5open" aria-label="Abrir página do livro">${v4cv(e)}<div style="flex:1;min-width:0;text-align:left"><h3>${esc(e.title)}</h3><span class="mut">${esc(e.author || '')}${e.author ? ' · ' : ''}${V5ST[st] || ''}${st === 'LENDO' && pg ? ' · pág. ' + pg + (tot ? ' de ' + tot : '') : ''}</span><small class="sh-lk">Ver página do livro</small></div></button><button type="button" class="v5share" data-a="sheet" data-s="v5share" aria-label="Compartilhar" title="${soc ? 'Indicar a alguém ou postar' : 'Indicar a alguém'}">${v4ic('send', 20)}</button></div>
   <div class="list">${top.filter(Boolean).join('')}
@@ -218,6 +219,11 @@ v4SheetHTML = function (k) {
       ${v5li('v5ul_meio', 'pause', 'Parei no meio', 'vai para Pausados, com a página onde parou.')}
       ${v5li('v5ul_nada', 'undo', 'Nem comecei', 'volta para Quero ler, sem página.')}</div>
       <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`;
+    // (Bia, 01/12) gênero editável: o automático vem da busca e às vezes erra (fantasia que o Google chama de romance)
+    if (k === 'v5gen') { const cur = e.genre || ''; return `${v5hd(e, 'Gênero', esc(e.title))}
+      <p class="mut" style="margin:0 0 8px">Vale para o resumo do mês, as estatísticas e os filtros.${e.genreAuto ? ' O atual foi escolhido sozinho pela busca.' : ''}</p>
+      <div class="list">${GENRES.filter((g) => g[0] !== 'Outro').map((g) => `<button class="li rp${g[0] === cur ? ' on' : ''}" data-a="v5genset" data-gen="${esc(g[0])}"><span class="rd2"></span><span class="t">${esc(g[0])}</span></button>`).join('')}</div>
+      <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`; }
     if (k === 'v5rm') { const msg = { QUERO: 'O livro sai do Quero ler, da Biblioteca e das suas estantes.', LENDO: 'O livro sai do Hoje e da Biblioteca, junto com páginas, trechos e anotações. Se só quer parar, use Parar de ler: pausar ou desistir guarda o histórico.', LIDO: 'O livro sai da Biblioteca, da meta do ano e das estatísticas, junto com nota, avaliação e trechos. Se marcou como lido por engano, use Não terminei.', HIBERNANDO: 'O livro sai da Biblioteca e das estatísticas, junto com páginas e trechos. Se só quer parar de ver em Pausados, use Desistir: o histórico fica.' }[e.status] || 'O livro sai da Biblioteca e das suas estantes.';
       return `${v5hd(e, 'Remover da Biblioteca?', esc(e.title))}<p class="mut" style="margin:0 0 12px">${msg}</p>
       <div class="sh-due">${v4ic('undo', 18)}<span>Nada se perde na hora: o livro fica <b>30 dias</b> em Você › Ajustes › Removidos recentemente, com tudo o que tinha, e volta com um toque.</span></div>
@@ -380,6 +386,7 @@ function v5V4Click(ev) {
   if (a === 'v5lend') return ext(() => exSheet(e, 'loan'));
   if (a === 'v5buy') return ext(() => whereToBuy(e));
   if (a === 'v5covmod') return ext(() => modCoverSheet(e));
+  if (a === 'v5genset') { if (!e || !d.gen) return; e.genre = d.gen; delete e.genreAuto; v5Save(); return done('Gênero: ' + d.gen); }
   if (a === 'v5shelves') return ext(() => moveToShelf(e));
   if (a === 'v5fila') { withUndo(`“${e.title}” voltou para Quero ler`, () => { setLibStatus(e, 'QUERO'); v5Save(); }); return done(); }
   if (a === 'v5pause') { withUndo(`Pausado na pág. ${libProgress(e)}`, () => { if (e.dueAt) { e.dueOff = e.dueAt; delete e.dueAt; } setLibStatus(e, 'HIBERNANDO'); v5Save(); }); return done(); }

@@ -374,6 +374,16 @@ function v6SaveFx(e, was, pg, u, uv, noTot) {
 // ---------- Terminei / Minha avaliação (página inteira, protótipo "fim") ----------
 const V4NL = { 0.5: 'Socorro, o que foi isso?', 1: 'Não foi pra mim', 1.5: 'Quase abandonei', 2: 'Fraquinho', 2.5: 'Teve seus momentos', 3: 'Bom, mas não marcou', 3.5: 'Gostei bastante', 4: 'Muito bom!', 4.5: 'Quase perfeito', 5: 'Favorito da vida!' };
 const v4Stars = (n) => [1, 2, 3, 4, 5].map((i) => `<span class="st5">★<b style="width:${n >= i ? 100 : n >= i - 0.5 ? 50 : 0}%">★</b><button data-a="fimn" data-v="${i - 0.5}" aria-label="${String(i - 0.5).replace('.', ',')} estrelas"></button><button class="r" data-a="fimn" data-v="${i}" aria-label="${i} estrelas"></button></span>`).join('');
+// (Bia, 01/12) "coloquei que terminei dia 30/11 e não refletiu no histórico e no calendário": data de término
+// mudada para antes de atualizações já registradas leva essas atualizações (páginas e diário) para o dia do término.
+// Data aproximada (Já li com ano) não mexe em nada.
+function v2FimAjusta(e) { const f = String((e && e.finishedAt) || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || e.dateApprox) return;
+  (e.readLog || []).forEach((l) => { if (l && l.date && String(l.date).slice(0, 10) > f) { l.date = f; delete l.at; } });
+  (e.diary || []).forEach((x) => { if (x && x.d && String(x.d).slice(0, 10) > f) { x.d = f; delete x.at; } }); }
+// passada única nos livros já lidos (datas trocadas antes desta correção)
+setTimeout(() => { try { const P = (db.prefs = db.prefs || {}); if (P.fimAj1) return; let n = 0;
+  lib().forEach((e) => { if (e.status !== 'LIDO') return; const a = JSON.stringify([e.readLog, e.diary]); v2FimAjusta(e); if (JSON.stringify([e.readLog, e.diary]) !== a) n++; });
+  P.fimAj1 = 1; if (n) { save(); try { renderHome(todayISO()); } catch {} } } catch {} }, 2500); // sem nada a corrigir, não salva (salvar redesenha a tela aberta)
 function v4FimOpen(e) { if (!e) return; const st = v4State(); st.view = 'fim'; st.fim = e.id; st.sheet = null;
   const r = e.review || {}; st.F = { n: Number(r.paws) || 0, fe: [...(((e.fin || {}).fe) || [])].map((k) => emoKey(k)).filter(Boolean).slice(0, 3), more: false, ress: r.ressaca === 'deu' || r.ressaca === 'curou' ? r.ressaca : '', niv: { ...(r.niveis || {}) }, sp: !!r.spoiler, spk: r.spoilerKind || 'end', spAt: r.spoilerAt || '', fav: !!r.favVida, share: (r.paws || r.texto) ? r.share !== false : false, rec: false }; // nova avaliação: não publica sem a pessoa ligar (Bia, 20/11)
   v4Root(); v4Draw(); }
@@ -416,7 +426,7 @@ function v4FimSave() {
   e.review = rv;
   const was = e.status;
   if (was !== 'LIDO') { S.v4noRate = true; try { setLibStatus(e, 'LIDO'); } finally { S.v4noRate = false; } }
-  if (di) e.startedAt = di; if (df) e.finishedAt = df;
+  if (di) e.startedAt = di; if (df) { e.finishedAt = df; v2FimAjusta(e); }
   // Favorito da vida: entra no Top 3 se ainda houver lugar
   if (F.fav) { try { const t = (db.prefs.taste = db.prefs.taste || {}); const bk = t.books || (t.books = []); if (!bk.some((b) => normT(b.title || b.t || '') === normT(e.title)) && bk.length < 3) bk.push({ title: e.title, author: e.author || '', cover: e.cover || '' }); } catch {} }
   save(); try { publishReview(e); } catch {}

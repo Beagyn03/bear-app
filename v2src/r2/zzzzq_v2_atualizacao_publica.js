@@ -46,7 +46,7 @@ const upwSet = (U, w) => { U.who = w; U.pub = w !== 'eu'; U.vis = w === 'friends
       const inf = v4Info(e), was = Number(inf0.now) || 0, now = Number(inf.now) || 0, total = Number(inf.total) || 0, d = now - was;
       if (d === 0 && !fe.length) return r;
       const fim = total && now >= total;
-      const line = (cap ? 'Cap. ' + cap + ' · ' : '') + (total ? `Pág. ${now} de ${total}` : `Pág. ${now}`) + (d > 0 ? ` · +${d} ${d === 1 ? 'página' : 'páginas'}` : '') + (fim ? ' · última página!' : '');
+      const line = `Pág. ${now}`; void cap; void fim; // (Bia, 01/12) só a página atualizada: sem "de N" nem "+X páginas"
       const x = await sapi('POST', '/v1/posts', { kind: 'comment', text: line.slice(0, 280), feelings: fe.slice(0, 3), visibility: who === 'friends' ? 'friends' : 'public', readerPct: total ? Math.min(100, Math.round(now / total * 100)) : null,
         page: now > 0 ? Math.min(100000, now) : null, book: { title: String(e.title).slice(0, 200), author: e.author ? String(e.author).slice(0, 120) : null, cover: /^https:\/\//.test(e.cover || '') ? e.cover : null } });
       if (x && x.status >= 400) console.warn('atualização na Comunidade', x.status);

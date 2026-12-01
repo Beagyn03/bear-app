@@ -87,7 +87,7 @@ function lvdDatesSheet(e) { const R = V4; R.querySelectorAll('.lvdt-ov').forEach
   ov.querySelector('.ok').addEventListener('click', (ev) => { ev.stopPropagation(); const i = ov.querySelector('.lvi').value, f = done ? ov.querySelector('.lvf').value : '';
     const bad = !i ? 'Escolha a data de início.' : i > t ? 'O início não pode ser depois de hoje.' : i > first ? `Você tem leitura registrada em ${lvdBR(first)}: o início precisa ser até essa data.` : done && f && f < i ? 'O fim não pode ser antes do início.' : done && f > t ? 'O fim não pode ser depois de hoje.' : '';
     if (bad) { err.textContent = bad; err.hidden = false; return; }
-    e.startedAt = i; if ('startedTs' in e) delete e.startedTs; if (done && f) e.finishedAt = f; save(); close();
+    e.startedAt = i; if ('startedTs' in e) delete e.startedTs; if (done && f) { e.finishedAt = f; try { v2FimAjusta(e); } catch {} } save(); close();
     try { renderHome(todayISO()); } catch {} toast('Datas da leitura salvas'); v4Draw(); }); }
 // toques: seletor de dia e "Mudar datas" (antes do tratamento antigo, que abria Livro › Minha leitura)
 { let wired = null; const wire = () => { if (!V4 || wired === V4) return; wired = V4;

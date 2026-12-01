@@ -193,7 +193,7 @@ openFixReads = function (filter) {
         row.querySelectorAll('.v4st button').forEach((x) => x.classList.toggle('on', +x.dataset.n <= n)); try { publishReview(e); } catch {} done(); }));
       row.querySelector('[data-a=nao]')?.addEventListener('click', () => { fxNo(e)[f] = 1; save(); toast('Tirado desta lista. Nada foi apagado'); draw(); });
       const inp = row.querySelector('input'); if (!inp) return;
-      const setDate = (k, val, approx) => { if (k === 'ini') { e.startedAt = val; if (approx) e.startApprox = true; else delete e.startApprox; } else { e.finishedAt = val; delete e.noDate; if (approx) e.dateApprox = true; else delete e.dateApprox; } };
+      const setDate = (k, val, approx) => { if (k === 'ini') { e.startedAt = val; if (approx) e.startApprox = true; else delete e.startApprox; } else { e.finishedAt = val; delete e.noDate; if (approx) e.dateApprox = true; else delete e.dateApprox; try { v2FimAjusta(e); } catch {} } };
       inp.addEventListener('change', () => { const k = inp.dataset.k, val = inp.value.trim(); if (!val) return;
         if (k === 'pag') { const n = Math.round(Number(val)); if (!(n > 0 && n < 100000)) { inp.value = ''; inp.setAttribute('aria-invalid', 'true'); return toast('Use só números, ex.: 320'); } if (Number(e.totalPages) !== n) { e.pagesOwn = 1; delete e.pagesAuto; } e.totalPages = n; return done(); }
         if (inp.type === 'text' && !/^\d{4}$/.test(val)) { inp.setAttribute('aria-invalid', 'true'); return toast('Digite o ano com 4 números'); }
