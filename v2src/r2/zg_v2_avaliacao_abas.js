@@ -71,6 +71,7 @@ const avDM = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '');
 .v4fim.avz .v6hist .tl-fe span{cursor:pointer}
 .v4fim.avz .v6hist .cs-mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.v4fim.avz .v6hist .cs-mini span{font-size:12px;font-weight:800;color:var(--ink2)}
 .v4fim.avz .v6hist .cs-retro{margin-top:8px;border:1.5px solid var(--acc);background:none;color:var(--acc);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.v6hist .tl-c:has(.tl-ed) .avuse{display:none}
 .v4fim.avz .stars5,.v4fim.avz .stars5 button,.v4fim.avz .avdots button{touch-action:manipulation}`;
   try { TR.append(st); } catch {} }
 // Quem vê (migração 042, Bia 22/11): Toda a comunidade (padrão), Só amizades ou Só você

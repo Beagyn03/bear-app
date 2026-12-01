@@ -326,7 +326,7 @@ function openRetro(e, auto, opt) {
   go(opt && opt.edit ? N - 1 : 0);
 }
 // no Histórico do diário: "Leitura concluída" no topo, com o botão da retrospectiva
-TR.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.cs-retro'); if (!b) return; ev.stopPropagation(); const e = byId(b.dataset.id) || S.tlE; if (e) openRetro(e); }, true);
+TR.addEventListener('click', (ev) => { const b = (ev.composedPath ? ev.composedPath() : [ev.target]).find((n) => n && n.classList && n.classList.contains('cs-retro')); if (!b) return; /* composedPath: o botão também mora dentro da raiz da avaliação (v4host) */ ev.stopPropagation(); const e = byId(b.dataset.id) || S.tlE; if (e) { openRetro(e); if (b.getRootNode() !== TR) { const r = TR.querySelector('.rt'); if (r) r.style.zIndex = '9550'; } } }, true); /* acima da avaliação (.v4ler 9500) */
 // sem páginas registradas dia a dia (livro marcado como lido direto): calendário do período, do primeiro ao último dia
 function rtCalSVG(D, w, anim) {
   if (!D.ini || !D.fim) return '';

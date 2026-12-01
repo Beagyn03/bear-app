@@ -162,7 +162,7 @@ TR.addEventListener('click', (ev) => {
     else if (kk === 'ano') { const y = todayISO().slice(0, 4); db.yearGoals = { ...(db.yearGoals || {}) }; db.yearGoals[y] = n; db.yearGoalSet = { ...(db.yearGoalSet || {}) }; if (!db.yearGoalSet[y]) db.yearGoalSet[y] = todayISO(); }
     S.mtnEd = null; save(); try { renderHome(todayISO()); } catch {} toast('Meta salva'); return mtnDraw(false); }
   if (a === 'cal') { try { (window.__orbCal || (() => {}))(); } catch {} return; }
-  if (a === 'resumo') { try { v2ResumoOpen(0); } catch { toast('Resumo do mês indisponível agora'); } return; }
+  if (a === 'resumo') { try { v2ResumoOpen(Number(todayISO().slice(8, 10)) <= 7 ? 1 : 0); /* começo do mês: abre o mês que acabou */ } catch { toast('Resumo do mês indisponível agora'); } return; }
   if (a === 'ano') { try { shareYear(); } catch {} return; }
   if (a === 'det') { try { openGoalPage(Number(todayISO().slice(0, 4))); } catch {} return; }
   if (a === 'conta') { try { yearShelfSheet(todayISO().slice(0, 4)); } catch {} return; }
