@@ -341,15 +341,17 @@ async function v4UpdSave(k) {
   else if (!inSes) toast('Página salva');
   const ip = (() => { try { const x = v4Info(e).now; return Number.isFinite(x) ? x : pg; } catch { return pg; } })();
   const text = U.text.trim(), fe = [...U.fe];
+  // liga trecho/anotação/emoção à atualização que acabou de ser salva (um cartão só no Histórico)
+  const rlx = pg !== now ? (e.readLog || []).slice(-1)[0] : null; if (rlx && String(rlx.date || '').slice(0, 10) === todayISO() && !rlx.id) rlx.id = uid(); const G = rlx && rlx.id && String(rlx.date || '').slice(0, 10) === todayISO() ? { g: rlx.id } : {};
   // Trecho (sempre coberto quando compartilhado) e Anotação (só você vê), da página cheia
   const tre = (U.tre || '').trim(), ano = (U.ano || '').trim();
-  if (tre) { e.quotes = [...(e.quotes || []), { t: tre.slice(0, 600), p: ip || null, at: new Date().toISOString() }].slice(-200); save();
+  if (tre) { e.quotes = [...(e.quotes || []), { t: tre.slice(0, 600), p: ip || null, at: new Date().toISOString(), ...G }].slice(-200); save();
     if (U.treVis !== 'eu' && v4On('comunidade') && connected() && socialProfile) {
       sapi('POST', '/v1/posts', { kind: 'quote', text: '', quote: tre.slice(0, 600), ...(ip > 0 ? { page: ip } : {}), visibility: U.treVis === 'friends' ? 'friends' : 'public', readerPct: total ? Math.min(100, Math.round(ip / total * 100)) : null,
         book: { title: String(e.title).slice(0, 200), author: e.author ? String(e.author).slice(0, 120) : null, cover: /^https:\/\//.test(e.cover || '') ? e.cover : null },
         spoiler: ip > 0 && total && ip < total ? { kind: 'page', at: ip } : total && ip >= total ? { kind: 'end' } : { kind: 'yes' } }).catch(() => {}); } }
-  if (ano) { try { addNote(e, ano, ip); } catch {} }
-  if (text || fe.length) { const pct = total ? Math.round(ip / total * 100) : 0; e.diary = [...(e.diary || []), { d: todayISO(), page: ip, pct, text, fe, ...(U.cap ? { cap: U.cap } : {}) }].slice(-200); save();
+  if (ano) { try { addNote(e, ano, ip); const nl = (e.notes || []).slice(-1)[0]; if (nl && G.g) nl.g = G.g; } catch {} }
+  if (text || fe.length) { const pct = total ? Math.round(ip / total * 100) : 0; e.diary = [...(e.diary || []), { d: todayISO(), at: new Date().toISOString(), page: ip, pct, text, fe, ...G, ...(U.cap ? { cap: U.cap } : {}) }].slice(-200); save();
     if (text && U.pub && v4On('comunidade') && connected() && socialProfile) {
       sapi('POST', '/v1/posts', { kind: 'comment', text: ((U.cap ? 'cap. ' + U.cap + ' · ' : '') + text).slice(0, 280), feelings: fe.slice(0, 3), visibility: U.vis === 'friends' ? 'friends' : 'public', readerPct: Math.min(100, pct),
         book: { title: String(e.title).slice(0, 200), author: e.author ? String(e.author).slice(0, 120) : null, cover: /^https:\/\//.test(e.cover || '') ? e.cover : null },

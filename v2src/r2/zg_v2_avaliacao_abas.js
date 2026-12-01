@@ -197,7 +197,7 @@ function avInput(ev) {
         if (!F.txt.trim()) F.sp = false; if (F.n !== 5) F.fav = false;
         const fin = { ...(e.fin || {}) }; const fav = (F.pf || '').trim(), hate = (F.ph || '').trim();
         fav ? fin.fav = fav.slice(0, 60) : delete fin.fav; hate ? fin.hate = hate.slice(0, 60) : delete fin.hate;
-        if (F.q) { fin.q = { t: F.q.t, p: F.q.p }; if (F.q.nw && !(e.quotes || []).some((x) => x.t === F.q.t)) e.quotes = [...(e.quotes || []), { t: F.q.t, p: F.q.p, at: new Date().toISOString() }]; } else delete fin.q;
+        if (F.q) { fin.q = { t: F.q.t, p: F.q.p }; if (F.q.nw && !(e.quotes || []).some((x) => x.t === F.q.t)) e.quotes = [...(e.quotes || []), { t: F.q.t, p: F.q.p, at: new Date().toISOString(), g: 'fin' }]; } else delete fin.q;
         e.fin = fin; // F.fe e a ressaca entram pelo salvar de sempre
         if (F.nd) { const di = V4.querySelector('#v4di'), df = V4.querySelector('#v4df'); if (di) di.value = ''; if (df) df.value = ''; }
         const r = _fs.apply(this, arguments);

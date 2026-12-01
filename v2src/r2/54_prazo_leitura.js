@@ -117,8 +117,8 @@ function dueSheet(e) {
   inp.value = e.dueAt || ''; show(); inp.addEventListener('input', show);
   f.querySelectorAll('.dq').forEach((b) => b.addEventListener('click', () => { inp.value = b.dataset.d; show(); }));
   const close = () => wrap.remove(); wrap.addEventListener('click', (ev) => { if (ev.target === wrap) close(); }); f.querySelector('.cancel').addEventListener('click', close);
-  f.querySelector('.dx')?.addEventListener('click', () => { delete e.dueAt; delete e.dueSince; delete e.dueStartPage; delete e.dueOff; save(); close(); try { renderHome(todayISO()); } catch {} toast('Prazo removido'); });
-  f.addEventListener('submit', (ev) => { ev.preventDefault(); if (!inp.value || inp.value < t) return toast('Escolha hoje ou um dia depois'); if (e.dueAt !== inp.value || !e.dueSince) { e.dueSince = todayISO(); e.dueSetAt = new Date().toISOString(); e.dueStartPage = readingInfo(e).now || 0; } e.dueAt = inp.value; if (off.length) e.dueOff = off; else delete e.dueOff; save(); close(); try { renderHome(todayISO()); } catch {} toast(`Prazo: ${dueLabel(e.dueAt)}`); });
+  f.querySelector('.dx')?.addEventListener('click', () => { delete e.dueAt; delete e.dueSince; delete e.dueStartPage; delete e.dueOff; delete e.dueChg; save(); close(); try { renderHome(todayISO()); } catch {} toast('Prazo removido'); });
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); if (!inp.value || inp.value < t) return toast('Escolha hoje ou um dia depois'); /* editar o prazo (Bia, 01/12) mantém o início e a página de partida; a mudança vira "Prazo alterado" no Histórico */ if (!e.dueSince || !e.dueAt) { e.dueSince = todayISO(); e.dueSetAt = new Date().toISOString(); e.dueStartPage = readingInfo(e).now || 0; } else if (e.dueAt !== inp.value) { e.dueChg = [...(e.dueChg || []), { at: new Date().toISOString(), de: e.dueAt, para: inp.value }].slice(-20); } e.dueAt = inp.value; if (off.length) e.dueOff = off; else delete e.dueOff; save(); close(); try { renderHome(todayISO()); } catch {} toast(`Prazo: ${dueLabel(e.dueAt)}`); });
   document.body.append(wrap);
 }
 // cartão "Lendo agora" do Hoje: linha do prazo (ou convite para definir)
