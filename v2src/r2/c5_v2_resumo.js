@@ -23,6 +23,7 @@ function v2RsData(ym) {
 .v2rs{padding:.2rem 0 1.5rem}
 .v2rs .hero{border-radius:var(--v2-r);padding:1.1rem 1rem;background:linear-gradient(150deg,#2a1f4a,#4a3585 60%,#7e4a8c);color:#fff;box-shadow:var(--v2-sh)}
 .v2rs .hero .k{font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#d9cffc}.v2rs .hero h2{margin:.2rem 0 .8rem;font-family:var(--v2-disp);font-size:1.6rem;line-height:1.15}
+.v2rs .mnav{display:flex;align-items:center;gap:.5rem}.v2rs .mnav .k{flex:1;text-align:center}.v2rs .mnav button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:1.5rem;line-height:1;cursor:pointer}.v2rs .mnav button:disabled{opacity:.3;cursor:default}
 .v2rs .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}.v2rs .nums div{background:rgba(255,255,255,.1);border-radius:14px;padding:.6rem .3rem;text-align:center}.v2rs .nums b{display:block;font-family:var(--v2-disp);font-size:1.45rem}.v2rs .nums small{font-size:.66rem;font-weight:800;color:#e4dcff}
 .v2rs .sec{margin:1rem .1rem .45rem;font-family:var(--v2-disp);font-size:1.05rem;font-weight:700;color:var(--ink)}
 .v2rs .covers{display:flex;gap:.55rem;overflow-x:auto;padding-bottom:.3rem}.v2rs .covers .v2rs-cv{width:72px;height:108px;border-radius:4px 7px 7px 4px;flex:none;box-shadow:0 6px 14px rgba(40,20,5,.2)}
@@ -36,13 +37,14 @@ function v2ResumoOpen(off = 1) {
   const v = $('#shelflist'), M = v2RsMonth(off), d = v2RsData(M.ym), h = Math.floor(d.minutes / 60), mm = d.minutes % 60;
   const draw = () => {
     v.querySelector('.sl-body').innerHTML = `<div class="sl-top"><button type="button" class="sl-back">‹ Voltar</button><b>Resumo do mês</b><span></span></div>
-    <div class="v2rs"><section class="hero"><div class="k">Seu ${M.nome} em livros</div><h2>${d.fin.length ? `${d.fin.length} ${d.fin.length === 1 ? 'livro terminado' : 'livros terminados'}` : d.any ? 'Um mês de leitura' : 'Um mês tranquilo'}</h2>
+    <div class="v2rs"><section class="hero"><div class="mnav"><button type="button" data-off="${off + 1}" aria-label="Mês anterior">‹</button><div class="k">Seu ${M.nome}${M.ano !== new Date().getFullYear() ? ' de ' + M.ano : ''} em livros</div><button type="button" data-off="${off - 1}" aria-label="Próximo mês"${off <= 0 ? ' disabled' : ''}>›</button></div><h2>${d.fin.length ? `${d.fin.length} ${d.fin.length === 1 ? 'livro terminado' : 'livros terminados'}` : d.any ? 'Um mês de leitura' : 'Um mês tranquilo'}</h2>
       ${(() => { const t = [d.pages ? [d.pages.toLocaleString('pt-BR'), 'páginas'] : null, d.minutes ? [h ? h + 'h' + (mm ? String(mm).padStart(2, '0') : '') : mm + 'min', 'em sessões'] : null, d.days ? [d.days, d.days === 1 ? 'dia lendo' : 'dias lendo'] : null, d.fin.length ? [d.fin.reduce((x, e) => x + (Number(e.totalPages) || 0), 0).toLocaleString('pt-BR'), 'páginas nos terminados'] : null].filter(Boolean).slice(0, 3); return t.length ? `<div class="nums" style="grid-template-columns:repeat(${t.length},1fr)">${t.map(([b, sm]) => `<div><b>${b}</b><small>${sm}</small></div>`).join('')}</div>` : ''; })()}</section>
     ${d.fin.length ? `<div class="sec">Terminados</div><div class="covers">${d.fin.map((e) => `<button type="button" data-id="${esc(e.id)}" style="border:0;background:none;padding:0">${cvh(e.title, e.cover, 'v2rs-cv')}</button>`).join('')}</div>` : ''}
     ${d.best || d.genre ? `<div class="sec">Destaques</div><div class="facts">${d.best ? `<div><span>Melhor dia</span><b>${esc(d.best[0].slice(8, 10) + '/' + d.best[0].slice(5, 7))} · ${d.best[1]} páginas</b></div>` : ''}${d.genre ? `<div><span>Gênero do mês</span><b>${esc(d.genre)}</b></div>` : ''}</div>` : ''}
     ${d.quote ? `<div class="sec">Um trecho do mês</div><blockquote>“${esc(d.quote.t.slice(0, 280))}”<small>${esc(d.quote.b)}</small></blockquote>` : ''}
     ${d.any ? '<button type="button" class="share">Compartilhar o resumo</button>' : `<p class="empty">Nenhum registro de leitura em ${M.nome}. Quando você atualizar páginas ou fizer sessões de leitura, o resumo aparece aqui.</p>`}</div>`;
     v.querySelector('.sl-back').addEventListener('click', () => { v.hidden = true; });
+    $$('.v2rs .mnav [data-off]', v).forEach((b) => b.addEventListener('click', () => { const n = Number(b.dataset.off); if (n >= 0 && n <= 36) v2ResumoOpen(n); }));
     $$('.v2rs .covers [data-id]', v).forEach((b) => b.addEventListener('click', () => openBook(b.dataset.id)));
     v.querySelector('.v2rs .share')?.addEventListener('click', () => v2RsShare(M, d));
     paintCv(v);

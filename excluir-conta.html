@@ -117,7 +117,7 @@ button:disabled{opacity:.5;cursor:default}
     m.textContent = r.status === 429 ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : r.status === 0 ? 'Sem resposta do servidor. Confira a internet e tente de novo.' : 'E-mail, @ ou senha não conferem.';
   });
   // Entrar com Google (28/11): conta só-Google não tem senha. Só nas origens autorizadas no Google; create: false não cria conta.
-  const GG_ORIGINS = ['https://beagyn03.github.io', 'https://livroverso-teste.beagyn03.workers.dev'];
+  const GG_ORIGINS = [/* beagyn03.github.io volta quando a API do Google estiver no ar */ 'https://livroverso-teste.beagyn03.workers.dev'];
   const entrou = (d, quem) => { token = d.token; $('quem').textContent = (d.user && d.user.email) || quem; $('passo1').hidden = true; $('passo2').hidden = false; $('m-login').textContent = ''; $('m-gg').textContent = ''; $('conf').focus(); };
   if (GG_ORIGINS.includes(location.origin)) {
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;

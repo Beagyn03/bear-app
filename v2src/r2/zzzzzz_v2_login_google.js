@@ -6,7 +6,8 @@
 // por window.bearAfterRegister). Só aparece nas origens autorizadas no Google (site e site de teste); em localhost e na
 // bancada fica escondido, para não aparecer erro do Google. Não mexe nos campos nem nos botões do formulário.
 { const CLIENT_ID = '287729817483-4nmc97ij101r0jel7i5m4jtutsd73r3t.apps.googleusercontent.com';
-  const ORIGINS = ['https://beagyn03.github.io', 'https://livroverso-teste.beagyn03.workers.dev'];
+  // no app principal (beagyn03.github.io) o botão volta quando a API do login com Google estiver no ar
+  const ORIGINS = ['https://livroverso-teste.beagyn03.workers.dev'];
   const ON = ORIGINS.includes(location.origin);
   let ACC = null; // { email, hasPassword } da conta aberta (GET /v1/me/account); null = ainda não sabe (trata como com senha)
   const st = document.createElement('style'); st.textContent = `
