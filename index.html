@@ -30099,6 +30099,7 @@ const avDM = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '');
 .v4fim.avz .avqs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
 .v4fim.avz .avqs3 button{height:40px;border:0;border-radius:10px;background:none;color:var(--ink2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}.v4fim.avz .avqs3 button.on{background:var(--acc);color:var(--on-acc,#fff);font-weight:900}
 .v4fim.avz .avqvn{margin:6px 0 0;font-size:12px;color:var(--ink2)}
+.v4fim.avz.on-hi [data-a=fimok],.v4fim.avz.on-hi [data-a=fimdel]{display:none!important}
 .v4fim.avz [data-a=fimdel]{border:0!important;background:none!important;box-shadow:none!important;color:#d0574a!important}`;
   try { TR.append(st); } catch {} }
 // Quem vê (migração 042, Bia 22/11): Toda a comunidade (padrão), Só amizades ou Só você
@@ -30136,7 +30137,6 @@ function avLbN(F) { return (F.fe.length ? 1 : 0) + (F.pf || F.ph ? 1 : 0) + (F.q
       <div class="cbox${F.rec ? ' rec' : ''}"><textarea id="v4fimt" rows="3" maxlength="2000" placeholder="O que achou?">${esc(F.txt || '')}</textarea><button class="mic2" data-a="fimmic" aria-label="Ditar">${v4ic('mic', 18)}</button></div>
       <label class="avsp${F.txt.trim() ? '' : ' off'}"><input type="checkbox" data-av="sp"${F.sp && F.txt.trim() ? ' checked' : ''}${F.txt.trim() ? '' : ' disabled'}> Contém spoiler <small>${F.txt.trim() ? 'escondido para quem não leu' : 'só com resenha'}</small></label>
       <input type="hidden" id="v4fimpg" value="">
-      <button type="button" class="avline" data-av="tab" data-t="lb"><span><b>Lembranças do livro</b><small>emoções, personagens, trecho favorito, ressaca</small></span><em>${lbN ? lbN + ' de 4 ›' : '›'}</em></button>
       ${com ? `<div class="lbl" style="margin-top:16px">Quem vê</div><div class="avqs3" role="radiogroup" aria-label="Quem vê">${[['pub', 'Todo mundo'], ['fr', 'Amizades'], ['eu', 'Só eu']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${avQvK(F) === k}" class="${avQvK(F) === k ? 'on' : ''}" data-av="share" data-k="${k}">${t}</button>`).join('')}</div><p class="avqvn" id="avqvn">${avQvN(F)}</p>` : ''}</div>`;
     const pLb = `<div class="avp" data-p="lb"${F.tab === 'lb' ? '' : ' hidden'}>
       <section class="avfs"><div class="avh3"><span>Como o livro te deixou</span><small>até 3 · ${F.fe.length}/3</small></div>
@@ -30149,7 +30149,7 @@ function avLbN(F) { return (F.fe.length ? 1 : 0) + (F.pf || F.ph ? 1 : 0) + (F.q
       <div class="chips fimc">${[['deu', 'Me deu ressaca'], ['curou', 'Curou ressaca']].map(([k, l]) => `<button class="chip${F.ress === k ? ' on' : ''}" data-a="fimr" data-k="${k}">${l}</button>`).join('')}</div></div>`;
     const pHi = `<div class="avp" data-p="hi"${F.tab === 'hi' ? '' : ' hidden'}><div class="v6hist" id="avhist"></div></div>`;
     const okTxt = /Entendi/.test(okLbl) ? okLbl : (com && F.share ? 'Salvar e publicar' : (lido ? 'Salvar' : 'Salvar e marcar como lido'));
-    return `<section class="page v4fim avz"><header class="top"><button class="ib" data-a="fimx" aria-label="Voltar">${v4ic('back')}</button><h1 style="font-size:18px">${lido ? 'Sua avaliação' : 'Você terminou!'}</h1></header><div class="scr">
+    return `<section class="page v4fim avz${F.tab === 'hi' ? ' on-hi' : ''}"><header class="top"><button class="ib" data-a="fimx" aria-label="Voltar">${v4ic('back')}</button><h1 style="font-size:18px">${lido ? 'Sua avaliação' : 'Você terminou!'}</h1></header><div class="scr">
       ${demo}<div class="fimh avh">${v4cv(e)}<div><b>${esc(e.title)}</b><small>Lido · ${F.nd ? 'sem datas' : (ini ? avDM(ini) + ' → ' : '') + avDM(fim)}</small></div></div>
       ${tabs}${pAv}${pLb}${pHi}
       <button class="btn p w" data-a="fimok" style="margin-top:16px">${okTxt}</button>${del}</div></section>`;
@@ -30171,7 +30171,7 @@ function avHist(H, e, F) {
 }
 function avPaintTabs(F) { const R = V4; if (!R) return;
   R.querySelectorAll('.avtabs button').forEach((b) => { const on = b.dataset.t === F.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  R.querySelectorAll('.avp').forEach((p) => { p.hidden = p.dataset.p !== F.tab; });
+  R.querySelectorAll('.avp').forEach((p) => { p.hidden = p.dataset.p !== F.tab; }); { const pg = R.querySelector('.v4fim.avz'); if (pg) pg.classList.toggle('on-hi', F.tab === 'hi'); } /* Histórico não salva nada: sem Salvar/Apagar */
   const n = avLbN(F), i = R.querySelector('.avtabs [data-t=lb] i'); if (i) { i.textContent = n + ' de 4'; i.classList.toggle('has', n > 0); }
   const em = R.querySelector('.avline[data-t=lb] em'); if (em) em.textContent = n ? n + ' de 4 ›' : '›';
   const fx = R.querySelector('.avh3 small'); if (fx && /\/3/.test(fx.textContent)) fx.textContent = 'até 3 · ' + F.fe.length + '/3';
