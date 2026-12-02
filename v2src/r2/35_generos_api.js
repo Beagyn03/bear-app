@@ -27,7 +27,7 @@ async function reportGenres() { // manda ao servidor os gêneros ainda não envi
   const L = (db.library || []).filter((e) => e.genre && e.genre !== 'Outro' && e.title && e.genreSent !== e.genre + (e.genreAuto ? '' : '!')).slice(0, 100);
   if (!L.length) return; genreReportBusy = true;
   try {
-    const r = await sapi('PUT', '/v1/books/genres', { items: L.map((e) => ({ title: String(e.title).slice(0, 200), genre: e.genre, ...(e.genreAuto ? {} : { manual: true }) })) });
+    const r = await sapi('PUT', '/v1/books/genres', { items: L.map((e) => ({ title: String(e.title).slice(0, 200), genre: (typeof GEN_PAI !== 'undefined' && GEN_PAI[e.genre]) || e.genre, ...(e.genreAuto ? {} : { manual: true }) })) });
     if (r.status === 200) { L.forEach((e) => { e.genreSent = e.genre + (e.genreAuto ? '' : '!'); }); save(); }
   } catch {} finally { genreReportBusy = false; }
 }

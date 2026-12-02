@@ -71,7 +71,7 @@ function rtSlides(D) {
     const Mes = D.mes[0].toUpperCase() + D.mes.slice(1), nL = D.livros.length;
     add('abre', `<div class="rts-abre">${rtEy(D.per)}<h2 class="rth xl">${D.fraco ? `${Mes} foi de qualidade` : ola(`${D.mes} foi épico`)}</h2>
       <p class="rtq">${D.fraco ? (nL ? 'Um livro, do começo ao fim. Vem ver.' : 'Um mês de leitura com calma. Vem ver.') : `${nL} livros. ${D.dias} dias. Um universo inteiro.`}</p>${nL ? `<div class="rtfan">${D.livros.slice(0, 5).map((id, i) => `<span style="--i:${i}">${cvL(id)}</span>`).join('')}</div>` : ''}</div>`,
-      { ey: D.per, big: D.fraco ? `${D.mes} foi de qualidade` : `${D.mes} foi épico`, sub: D.fraco ? (nL ? '1 livro, do começo ao fim' : `${fmtN(D.pags)} páginas com calma`) : `${nL} livros em ${D.dias} dias`, covers: covs(D.livros.slice(0, 3)) });
+      { ey: D.per, big: D.fraco ? `${D.mes} foi de qualidade` : `${D.mes} foi épico`, sub: D.fraco ? (nL ? '1 livro, do começo ao fim' : `${fmtN(D.pags)} páginas com calma`) : `${nL} livros em ${D.dias} dias`, covers: covs(D.livros.slice(0, 4)), more: Math.max(0, D.livros.length - 4) });
     if (D.quiz) add('quiz', rtQuiz(D), { ey: 'Gênero do mês', big: D.quiz.ops[D.quiz.ok], sub: D.quiz.rev }, { hold: 1 });
     if (D.tr.length) add('nums', `<div class="rts-nums">${rtEy('Seu mês em números')}${nums(D.tr)}${D.conq ? `<span class="rtbadge">${ic('ach', 14)}${esc(D.conq)}</span>` : ''}</div>`,
       { ey: `${D.per} em números`, big: `${fmtN(D.tr[0][1])} ${D.tr[0][2]}`, sub: D.tr[0][3] });
@@ -116,9 +116,12 @@ function rtHeat(D) { const H = D.heat; let cells = '';
   return `<div class="rts-ritmo">${rtEy('Seu ritmo')}<div class="rtheat"><div class="wd">${'STQQSSD'.split('').map((c) => `<span>${c}</span>`).join('')}</div><div class="g">${cells}</div></div>
     <div class="rtfacts"><div><small>Seu dia</small><b>${D.dia[0]}</b><span>${D.dia[1]}</span></div>${D.orbita ? `<div><small>Órbita</small><b>${D.orbita.split(' (')[0]}</b><span>${D.orbita.split(' (')[1].replace(')', '')}</span></div>` : ''}</div>
     ${D.meta ? `<p class="rtq sm">${ic('meta', 14)} ${D.meta.v} de ${D.meta.alvo} na meta de ${D.ano}. ${esc(D.meta.s)}</p>` : ''}</div>`; }
+// "+N" por cima da última capa quando o mês tem mais livros do que cabem (5 ou mais)
+function rtMore(x, n, X, Y, w, h) { if (!n) return; x.save(); x.fillStyle = 'rgba(10,8,20,.72)'; x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, 14); else x.rect(X, Y, w, h); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 ' + Math.round(w * 0.42) + 'px Nunito, sans-serif'; x.fillText('+' + (n + 1), X + w / 2, Y + h / 2); x.restore(); }
 function rtLivro(D, ey) { const L = D.livro, b = rb(L.id);
   return `<div class="rts-livro">${rtEy(ey)}<div class="rtbk">${cv(b)}<span class="rtglow" aria-hidden="true"></span></div><h2 class="rth">${esc(b.t)}</h2>${L.n ? `<span class="rtst" aria-label="${nota(L.n)}">${'★'.repeat(Math.floor(L.n))}${L.n % 1 ? '½' : ''}</span>` : ''}
-    ${L.q ? `<blockquote class="rtbq sm"><p>"${esc(L.q)}"</p><small>o trecho que você guardou${L.pg ? ' · pág. ' + L.pg : ''}</small></blockquote>` : ''}${D.humor ? rtHumor(D.humor, 1) : ''}</div>`; }
+    ${L.q ? `<blockquote class="rtbq sm"><p>"${esc(L.q)}"</p><small>o trecho que você guardou${L.pg ? ' · pág. ' + L.pg : ''}</small></blockquote>` : ''}${L.hum ? rtHumor(L.hum, 1) : ''}</div>`; }
 function rtHumor(H, sm) { const mx = H[0][1]; return `<div class="rthum${sm ? ' sm' : ''}">${H.map(([w, n], i) => `<span style="--s:${(0.75 + (n / mx) * (sm ? 0.35 : 0.9)).toFixed(2)};--d:${(0.3 + i * 0.15).toFixed(2)}s">${w}${n > 1 ? `<em>×${n}</em>` : ''}</span>`).join('')}</div>`; }
 function rtMeses(D) { const M = D.meses, mx = Math.max(...M), ML = 'JFMAMJJASOND'.split('');
   return `<div class="rts-meses">${rtEy('Mês a mês')}<div class="rtline">${M.map((v, i) => `<span class="${v === mx ? 'mx' : ''}${D.calmo && i === D.calmoI ? ' calm' : ''}" style="--h:${mx ? v / mx : 0};--d:${(0.2 + i * 0.08).toFixed(2)}s"><i></i><b>${v || ''}</b><small>${ML[i]}</small></span>`).join('')}</div>
@@ -152,10 +155,10 @@ function rtDraw(cvs, D, sh) { const x = cvs.getContext('2d'), TH = RT_TH[D.th], 
   if (D.th === 'rom') for (let i = 0; i < 14; i++) { const r = 30 + R() * 90; const bk = x.createRadialGradient(0, 0, 0, 0, 0, r); x.save(); x.translate(R() * W, R() * H); bk.addColorStop(0, 'rgba(255,170,210,.28)'); bk.addColorStop(1, 'rgba(255,170,210,0)'); x.fillStyle = bk; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.restore(); }
   x.textAlign = 'left'; const L = 96, big = String(sh.big || ''), fs = big.length > 40 ? 76 : big.length > 22 ? 96 : 132, bigFont = `${D.th === 'rom' ? 'italic 700' : D.th === 'sus' ? '400' : '700'} ${fs}px ${TH.font}`;
   x.font = bigFont; const bl = rtWrap(x, big, W - 2 * L).slice(0, 5); x.font = '700 44px Nunito, sans-serif'; const sl = rtWrap(x, sh.sub || '', W - 2 * L).slice(0, 4);
-  const nC = (sh.covers || []).length, cw = nC === 1 ? 400 : nC === 2 ? 320 : 270, ch = cw * 1.5, symH = nC ? 0 : 340;
+  const nC = (sh.covers || []).length, cw = nC === 1 ? 400 : nC === 2 ? 320 : nC === 3 ? 270 : 210, ch = cw * 1.5, symH = nC ? 0 : 340;
   const tot = 70 + (nC ? ch + 110 : symH + 150) + bl.length * fs * 1.08 + sl.length * 66; let y = Math.max(280, 250 + (1440 - 250 - tot) / 2 + 40);
   x.fillStyle = TH.acc; x.font = '900 38px Nunito, sans-serif'; x.fillText(String(sh.ey || '').toUpperCase().split('').join(String.fromCharCode(8202)), L, y); y += 50;
-  if (nC) { const gap = 34, tw = nC * cw + (nC - 1) * gap; sh.covers.forEach((b, i) => rtGlowCover(x, b, D.th, (W - tw) / 2 + i * (cw + gap), y + 20, cw, ch, false)); y += ch + 130; }
+  if (nC) { const gap = 34, tw = nC * cw + (nC - 1) * gap; sh.covers.forEach((b, i) => rtGlowCover(x, b, D.th, (W - tw) / 2 + i * (cw + gap), y + 20, cw, ch, false)); rtMore(x, sh.more, (W - tw) / 2 + (nC - 1) * (cw + gap), y + 20, cw, ch); y += ch + 130; }
   else { y += 40; const P = RT_SYM[D.th] || RT_DRAGON, s = symH / 100, ox = (W - symH * 1.6) / 2; x.save(); x.shadowColor = TH.acc; x.shadowBlur = 24; x.strokeStyle = TH.acc + 'cc'; x.lineWidth = 4; x.beginPath(); P.forEach(([a, b], i) => { const px = ox + a * s * 1.6, py = y + b * s; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.fillStyle = '#fff'; P.forEach(([a, b], i) => { x.beginPath(); x.arc(ox + a * s * 1.6, y + b * s, i ? 7 : 11, 0, 7); x.fill(); }); x.restore(); y += symH + 110; }
   x.fillStyle = '#fff'; x.font = bigFont; bl.forEach((l) => { x.fillText(l, L, y); y += fs * 1.08; });
   x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '700 44px Nunito, sans-serif'; sl.forEach((l) => { x.fillText(l, L, y + 20); y += 66; });
@@ -163,7 +166,7 @@ function rtDraw(cvs, D, sh) { const x = cvs.getContext('2d'), TH = RT_TH[D.th], 
 function rtShareSpec(D) { const v = S.rt.v || 'res', SL = rtSlides(D);
   if (v === 'livro') return SL.find((s) => s.k === 'livro').share; if (v === 'arq') return SL.find((s) => s.k === 'arq').share;
   if (v === 'top') return { ey: 'Meu top 5 de ' + D.per, big: D.top5.map((t, i) => `${i + 1}. ${rb(t[0]).t}`).slice(0, 3).join(' · '), sub: `e mais ${D.top5.length - 3}`, covers: D.top5.slice(0, 3).map((t) => rb(t[0])) };
-  return D.kind === 'mes' ? { ey: D.per, big: `${D.livros.length} ${D.livros.length === 1 ? 'livro' : 'livros'} · ${fmtN(D.pags)} páginas`, sub: D.arq ? D.arq.t : D.twist.t, covers: D.livros.slice(0, 3).map(rb) }
+  return D.kind === 'mes' ? { ey: D.per, big: `${D.livros.length} ${D.livros.length === 1 ? 'livro' : 'livros'} · ${fmtN(D.pags)} páginas`, sub: D.arq ? D.arq.t : D.twist.t, covers: D.livros.slice(0, 4).map(rb), more: Math.max(0, D.livros.length - 4) }
     : { ey: 'Minha retrospectiva ' + D.per, big: `${D.nLivros} livros · ${fmtN(D.pags)} páginas`, sub: D.arq ? D.arq.t : D.meta.t, covers: D.top5.slice(0, 3).map((t) => rb(t[0])) }; }
 
 // ---------- estado, desenho e controles ----------
@@ -283,7 +286,7 @@ function rtBg(x, D, W, H) { const TH = RT_TH[D.th], R = rtRng(5);
   if (D.th === 'fan' && !RT_NODRAGON) { x.save(); x.globalAlpha = 0.5; x.strokeStyle = RT_TH.fan.acc; x.lineWidth = 2.5; x.beginPath(); RT_DRAGON.forEach(([a, b], i) => { const px = 380 + a * 7, py = 60 + b * 4.2; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.fillStyle = '#fff'; RT_DRAGON.forEach(([a, b]) => { x.beginPath(); x.arc(380 + a * 7, 60 + b * 4.2, 5, 0, 7); x.fill(); }); x.restore(); } }
 function rtGlowCover(x, b, th, X, Y, W, H, glow) { const TH = RT_TH[th]; x.save(); if (glow) { const h = x.createRadialGradient(X + W / 2, Y + H / 2, W * 0.2, X + W / 2, Y + H / 2, W * 1.15); h.addColorStop(0, TH.acc + '88'); h.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = h; x.beginPath(); x.arc(X + W / 2, Y + H / 2, W * 1.15, 0, 7); x.fill(); }
   x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.beginPath(); x.roundRect(X, Y, W, H, 10); x.clip(); x.drawImage(rtImgFor(b, th), X, Y, W, H); x.restore(); x.save(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.roundRect(X, Y, W, H, 10); x.stroke(); x.restore(); }
-function rtFoot(x, D, W) { const TH = RT_TH[D.th]; x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '800 38px Nunito, sans-serif'; if (RT_HANDLE) x.fillText(RT_HANDLE, 96, 1572); x.textAlign = 'right'; x.fillStyle = TH.acc; x.font = '700 38px Fraunces, Georgia, serif'; x.fillText('Livroverso ✦', W - 96, 1572); x.textAlign = 'left'; }
+function rtFoot(x, D, W, Y) { Y = Y || 1572; const TH = RT_TH[D.th]; x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '800 38px Nunito, sans-serif'; if (RT_HANDLE) x.fillText(RT_HANDLE, 96, Y); x.textAlign = 'right'; x.fillStyle = TH.acc; x.font = '700 38px Fraunces, Georgia, serif'; x.fillText('Livroverso ✦', W - 96, Y); x.textAlign = 'left'; }
 const rtTf = (th, s) => th === 'sus' ? `400 ${s}px 'Bebas Neue', Impact, sans-serif` : th === 'rom' ? `italic 700 ${s}px 'Playfair Display', Georgia, serif` : `700 ${s}px Cinzel, Georgia, serif`;
 function rtSpaced(t) { return String(t).toUpperCase().split('').join(String.fromCharCode(8202)); }
 function rtDrawFinal(cvs, D, v) { const x = cvs.getContext('2d'), W = 1080, H = 1920, TH = RT_TH[D.th], th = D.th; x.clearRect(0, 0, W, H); rtBg(x, D, W, H); x.textAlign = 'left';
@@ -326,7 +329,7 @@ rtShareSpec = function (D) { return { final: 1, v: S.rt.v || 'res' }; };
     const x = cvs.getContext('2d'), W = 1080, H = 1920, TH = RT_TH[D.th], th = D.th; x.clearRect(0, 0, W, H); rtBg(x, D, W, H); x.textAlign = 'left';
     const big = String(sh.big || ''), fs = big.length > 40 ? 80 : big.length > 22 ? 104 : 150, nC = (sh.covers || []).length; let y = 300;
     x.fillStyle = TH.acc; x.font = '900 40px Nunito, sans-serif'; x.fillText(rtSpaced(sh.ey || ''), 96, y); y += 60;
-    if (nC) { const cw = nC === 1 ? 420 : nC === 2 ? 330 : 270, gap = 40, tw = nC * cw + (nC - 1) * gap; sh.covers.forEach((b, i) => rtGlowCover(x, b, th, (W - tw) / 2 + i * (cw + gap), y + 20, cw, cw * 1.5, i === 0)); y += cw * 1.5 + 150; } else y = 760;
+    if (nC) { const cw = nC === 1 ? 420 : nC === 2 ? 330 : nC === 3 ? 270 : 210, gap = 40, tw = nC * cw + (nC - 1) * gap; sh.covers.forEach((b, i) => rtGlowCover(x, b, th, (W - tw) / 2 + i * (cw + gap), y + 20, cw, cw * 1.5, i === 0)); rtMore(x, sh.more, (W - tw) / 2 + (nC - 1) * (cw + gap), y + 20, cw, cw * 1.5); y += cw * 1.5 + 150; } else y = 760;
     x.fillStyle = '#fff'; x.font = rtTf(th, th === 'sus' ? fs * 1.25 : fs); rtWrap(x, th === 'sus' ? big.toUpperCase() : big, W - 192).slice(0, 5).forEach((l) => { x.fillText(l, 96, y); y += (th === 'sus' ? fs * 1.15 : fs * 1.08); });
     x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 46px Nunito, sans-serif'; rtWrap(x, sh.sub || '', W - 192).slice(0, 4).forEach((l) => { x.fillText(l, 96, y + 20); y += 64; });
     rtFoot(x, D, W); }; }
@@ -431,6 +434,10 @@ app.addEventListener('click', (ev) => { const el = ev.target.closest && ev.targe
     const hb = {}; L.forEach(([k]) => { const top = [...per.get(k).entries()].sort((a, b) => b[1] - a[1])[0]; const e = allBooks().find((x) => x.id === top[0]); hb[feelName(k)] = reg(e); });
     return { humor: L.map(([k, n]) => [feelName(k), n]), hb };
   }
+  // emoções de um livro só (o slide "Livro do mês" mostrava as do mês inteiro, de outros livros; Bia 01/12)
+  function feelsBook(e) { const cnt = new Map(), add = (k0) => { const k = feelKey(k0); if (k) cnt.set(k, (cnt.get(k) || 0) + 1); };
+    (e.diary || []).forEach((x) => (x && x.fe || []).forEach(add)); (e.quotes || []).forEach((x) => (x && x.f || []).forEach(add)); ((e.fin || {}).fe || []).forEach(add);
+    const L = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5); return L.length ? L.map(([k, n]) => [feelName(k), n]) : null; }
   // plot twist: a primeira regra que vale, nesta ordem (determinístico)
   function twistOf(fin, L, perTxt, ano) {
     const n = fin.length, withDays = fin.filter((e) => daysOf(e) > 0), rated = fin.filter((e) => paws(e) > 0);
@@ -478,7 +485,7 @@ app.addEventListener('click', (ev) => { const el = ev.target.closest && ev.targe
     D.livros = rankFin(fin).map(reg); D.fin = D.livros.slice(); D.th = themeOf(fin, m);
     const dl = L.byDay.size, st = streakOf(L.byDay.keys());
     D.tr = (fraco ? [n ? ['livros', n, 'livro', aband ? 'do começo ao fim' : 'do começo ao fim, sem largar'] : null, pags ? ['pags', pags, 'páginas', `${Math.max(1, Math.round(pags / 100))} cm de história, todas lidas`] : null, ['aband', aband, plural(aband, 'abandono', 'abandonos'), aband ? 'também faz parte' : 'escolha certeira'], horas ? ['horas', horas, 'horas lendo', horasTxt(horas)] : null]
-      : [pags ? ['pags', pags, 'páginas', pilha(pags)] : null, ['livros', n, 'livros', n >= 4 ? `${num1(n / (dias / 7))} por semana, o mês inteiro` : 'um universo em cada um'], horas ? ['horas', horas, 'horas lendo', horasTxt(horas)] : dl ? ['dias', dl, plural(dl, 'dia lendo', 'dias lendo'), `${Math.round((dl / dias) * 100)}% dos dias do mês`] : null]).filter(Boolean).slice(0, 3);
+      : [pags ? ['pags', pags, 'páginas', pilha(pags)] : null, ['livros', n, 'livros', n >= 4 ? (Math.round(dias / n) <= 1 ? 'mais de um por dia' : `um a cada ${Math.round(dias / n)} dias`) : 'um universo em cada um'], horas ? ['horas', horas, 'horas lendo', horasTxt(horas)] : dl ? ['dias', dl, plural(dl, 'dia lendo', 'dias lendo'), `${Math.round((dl / dias) * 100)}% dos dias do mês`] : null]).filter(Boolean).slice(0, 3);
     // conquista do mês
     if (!fraco) { const prev = new Map(); allBooks().forEach((e) => { const k = d10(e.finishedAt).slice(0, 7); if (e.status === 'LIDO' && k && k < ym) prev.set(k, (prev.get(k) || 0) + 1); }); const mx = Math.max(0, ...prev.values());
       D.conq = n > mx && prev.size ? `Primeira vez com ${n} livros num mês` : st && st.len >= 7 ? `Órbita de ${st.len} dias seguidos` : ''; }
@@ -498,7 +505,7 @@ app.addEventListener('click', (ev) => { const el = ev.target.closest && ev.targe
       if (fraco && falta && rest > 0) D.metaF = [['Faltam', `${falta} ${plural(falta, 'livro', 'livros')}`, `em ${rest} ${plural(rest, 'mês', 'meses')}`], ['Ritmo', `${num1(falta / (rest * 4.3))} por semana`, 'fecha a conta']]; }
     // livro do mês: a melhor nota (desempate: o mais recente); sem terminados, o livro mais lido no mês
     let lb = rankFin(fin)[0]; if (!lb) { const top = [...L.byBook.entries()].sort((a, b) => b[1] - a[1])[0]; lb = top && allBooks().find((x) => x.id === top[0]); }
-    if (lb) { const q = quoteOf(lb); D.livro = { id: reg(lb), n: paws(lb), q: q ? q.q : '', pg: q ? q.pg : '' }; if (!D.livros.length) D.livros = [D.livro.id]; }
+    if (lb) { const q = quoteOf(lb); D.livro = { id: reg(lb), n: paws(lb), q: q ? q.q : '', pg: q ? q.pg : '', hum: feelsBook(lb) }; if (!D.livros.length) D.livros = [D.livro.id]; }
     const F = feelsIn(ym, new Set(fin.map((e) => e.id))); D.humor = F.humor; D.hb = F.hb;
     const A = arqOf(fin, F, L, st, `Seu ${MES[m]}`); D.arq = A.arq; D.why = A.why;
     D.top5 = []; return D;
@@ -577,6 +584,13 @@ app.addEventListener('click', (ev) => { const el = ev.target.closest && ev.targe
   // Destaque = o livro de maior nota do mês (desempate: o terminado mais recente; sem nota, o último terminado e sem estrelas),
   // com a nota em estrelas grande logo abaixo; os outros livros do mês ficam menores em leque atrás (até 4, "+N" se passar).
   // "Livro do mês" vem acima do título; o arquétipo do mês numa linha própria; o plot twist fica só na tela dele.
+  // frase do card do mês (Bia, 01/12): parabeniza e incentiva a manter o ritmo; fixa por mês, muda com a quantidade
+  const rtProx = (D) => { const mm = +String(D.ym || '').slice(5, 7); return mm ? MES[mm % 12] : 'o próximo mês'; };
+  function rtFrase(D, N) { const k = (+String(D.ym || '').slice(5, 7) || 0) % 3;
+    if (N >= 4) return ['Que mês incrível de leitura!', `${N} livros! Você arrasou.`, 'Ritmo de quem ama ler.'][k];
+    if (N >= 2) return ['Mês bem lido. Parabéns!', 'Cada página contou.', 'Constância é tudo.'][k];
+    return ['Um livro terminado é uma vitória.', 'Do começo ao fim. Parabéns!', 'Devagar também se chega longe.'][k]; }
+  const rtConvite = (D, N) => N >= 2 ? `Bora manter o ritmo em ${rtProx(D)}?` : `Em ${rtProx(D)}, o próximo te espera.`;
   function rtDrawMes(cvs, D) {
     const x = cvs.getContext('2d'), W = 1080, H = 1920, TH = RT_TH[D.th], th = D.th, cx = W / 2; x.clearRect(0, 0, W, H); rtBg(x, D, W, H); x.textAlign = 'center';
     const N = (D.fin || D.livros).length, L = D.livro, b1 = L ? rb(L.id) : null, up = (t) => (th === 'sus' ? String(t).toUpperCase() : t);
@@ -586,16 +600,18 @@ app.addEventListener('click', (ev) => { const el = ev.target.closest && ev.targe
     if (b1) {
       const others = D.livros.filter((id) => id !== L.id), show = others.slice(0, 4), extra = others.length - show.length;
       const SL = [[-250, -0.07, 1], [250, 0.07, 1], [-405, -0.13, 0.85], [405, 0.13, 0.85]];
-      [3, 2, 1, 0].forEach((k) => { const id = show[k]; if (!id) return; const [dx, rot, sc] = SL[k], w = 230 * sc, h = w * 1.5; x.save(); x.translate(cx + dx, top + 120 + h / 2); x.rotate(rot); x.globalAlpha = 0.92; rtGlowCover(x, rb(id), th, -w / 2, -h / 2, w, h, false); x.restore(); });
+      [3, 2, 1, 0].forEach((k) => { const id = show[k]; if (!id) return; const [dx, rot, sc] = SL[k], w = 230 * sc, h = w * 1.5; x.save(); x.translate(cx + dx, top + 120 + h / 2); x.rotate(rot); x.globalAlpha = 0.92; rtGlowCover(x, rb(id), th, -w / 2, -h / 2, w, h, false); x.globalAlpha = 1; const nn = paws(rb(id).e); if (nn) { const tx = String(nn).replace('.', ','); x.font = '900 34px Nunito, sans-serif'; const tw = x.measureText(tx).width + 36; x.fillStyle = 'rgba(12,9,24,.88)'; x.beginPath(); if (x.roundRect) x.roundRect(-tw / 2, h / 2 - 62, tw, 48, 24); else x.rect(-tw / 2, h / 2 - 62, tw, 48); x.fill(); x.fillStyle = TH.acc; x.textBaseline = 'middle'; x.fillText(tx, 0, h / 2 - 37); x.textBaseline = 'alphabetic'; } x.restore(); });
       rtGlowCover(x, b1, th, cx - cw / 2, top, cw, ch, true);
       if (extra > 0) { x.save(); x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(cx + 470, top + 80, 52, 0, 7); x.fill(); x.fillStyle = '#14102a'; x.font = '900 40px Nunito, sans-serif'; x.fillText('+' + extra, cx + 470, top + 94); x.restore(); }
       let y = top + ch + 96;
       if (L.n) { x.fillStyle = TH.acc; x.font = '900 66px Nunito, sans-serif'; x.fillText(rtStarsTxt(L.n), cx, y); y += 82; } else y += 10;
       x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '900 34px Nunito, sans-serif'; x.fillText(rtSpaced('Livro do mês'), cx, y); y += 74;
       x.fillStyle = '#fff'; x.font = rtTf(th, th === 'sus' ? 84 : 64); rtWrap(x, up(b1.t), W - 200).slice(0, 2).forEach((l) => { x.fillText(l, cx, y); y += th === 'sus' ? 80 : 72; });
-      if (D.arq) { x.fillStyle = TH.acc; x.font = rtTf(th, th === 'sus' ? 56 : 44); x.fillText(up(D.arq.t), cx, Math.min(y + 24, 1500)); }
+      const fr = rtFrase(D, N), m = +String(D.per || '').length;
+      y += 18; x.fillStyle = TH.acc; x.font = rtTf(th, th === 'sus' ? 60 : 46); rtWrap(x, up(fr), W - 180).slice(0, 2).forEach((l) => { x.fillText(l, cx, y); y += th === 'sus' ? 62 : 58; }); void m;
+      x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '800 36px Nunito, sans-serif'; x.fillText(rtConvite(D, N), cx, Math.min(y + 30, 1580));
     } else if (D.arq) { x.fillStyle = TH.acc; x.font = rtTf(th, 64); x.fillText(up(D.arq.t), cx, 900); }
-    rtFoot(x, D, W);
+    rtFoot(x, D, W, 1690);
   }
   // ===================== constelação nunca cruza texto (Bia, 23/11) =====================
   // Depois de cada tela, mede a constelação contra os textos; se encostar, tenta o outro lado e, se ainda encostar, some.

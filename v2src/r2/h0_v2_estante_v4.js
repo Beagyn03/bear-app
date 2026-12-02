@@ -1,3 +1,10 @@
+// Gêneros (Bia, 01/12): lista suspensa com grupos e os que faltavam (Romantasia, Fantasia sombria/gótica/urbana, Dark romance,
+// Romance contemporâneo/de época, Thriller, Distopia). A API só aceita a lista antiga: na hora de enviar, o novo vai como o pai.
+const GEN_ESC = [['Fantasia', ['Fantasia', 'Romantasia', 'Fantasia sombria', 'Fantasia gótica', 'Fantasia urbana']], ['Romance', ['Romance', 'Romance contemporâneo', 'Dark romance', 'Romance de época']],
+  ['Suspense e terror', ['Suspense e mistério', 'Thriller', 'Terror']], ['Ficção científica', ['Ficção científica', 'Distopia']], ['Mais ficção', ['Jovem adulto', 'Clássicos', 'Ficção', 'Poesia', 'HQ e mangá']],
+  ['Não ficção', ['Não ficção', 'Biografia', 'História', 'Autoajuda']]];
+const GEN_PAI = { 'Romantasia': 'Fantasia', 'Fantasia sombria': 'Fantasia', 'Fantasia gótica': 'Fantasia', 'Fantasia urbana': 'Fantasia', 'Romance contemporâneo': 'Romance', 'Dark romance': 'Romance', 'Romance de época': 'Romance', 'Thriller': 'Suspense e mistério', 'Distopia': 'Ficção científica' };
+try { const iOut = GENRES.findIndex((g) => g[0] === 'Outro'); Object.keys(GEN_PAI).forEach((g) => { if (!GENRES.some((x) => x[0] === g)) GENRES.splice(iOut < 0 ? GENRES.length : GENRES.findIndex((x) => x[0] === 'Outro'), 0, [g, (GENRES.find((x) => x[0] === GEN_PAI[g]) || ['', '📚'])[1]]); }); } catch {}
 // v4 Estante e menu do livro (Bia, 20/11; etapas 4 e 5 do alinhamento com o protótipo v3 https://claude.ai/artifact/FZDpofzVvP8EJjSrugBoJc).
 // Regra: o que foi revisado no protótipo fica igual no app dev. Esta parte usa o mesmo CSS do protótipo que o v4 Ler (V4CSS),
 // numa raiz própria dentro da aba Estante (em fluxo, rola com a página). Folhas e o cometa do sorteio abrem na camada V4.
@@ -222,8 +229,8 @@ v4SheetHTML = function (k) {
     // (Bia, 01/12) gênero editável: o automático vem da busca e às vezes erra (fantasia que o Google chama de romance)
     if (k === 'v5gen') { const cur = e.genre || ''; return `${v5hd(e, 'Gênero', esc(e.title))}
       <p class="mut" style="margin:0 0 8px">Vale para o resumo do mês, as estatísticas e os filtros.${e.genreAuto ? ' O atual foi escolhido sozinho pela busca.' : ''}</p>
-      <div class="list">${GENRES.filter((g) => g[0] !== 'Outro').map((g) => `<button class="li rp${g[0] === cur ? ' on' : ''}" data-a="v5genset" data-gen="${esc(g[0])}"><span class="rd2"></span><span class="t">${esc(g[0])}</span></button>`).join('')}</div>
-      <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`; }
+      <select class="fld v5gsel" aria-label="Gênero do livro" style="width:100%;height:48px;font-size:16px">${(GEN_ESC.some(([, gs]) => gs.includes(cur)) || !cur ? '' : `<option value="${esc(cur)}" selected>${esc(cur)}</option>`)}<option value=""${cur ? '' : ' selected'}>Sem gênero</option>${GEN_ESC.map(([grp, gs]) => `<optgroup label="${esc(grp)}">${gs.map((g) => `<option value="${esc(g)}"${g === cur ? ' selected' : ''}>${esc(g)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" data-a="sheet" data-s="v5bm" style="flex:1">Voltar</button><button class="btn p" data-a="v5genset" style="flex:2">Salvar</button></div>`; }
     if (k === 'v5rm') { const msg = { QUERO: 'O livro sai do Quero ler, da Biblioteca e das suas estantes.', LENDO: 'O livro sai do Hoje e da Biblioteca, junto com páginas, trechos e anotações. Se só quer parar, use Parar de ler: pausar ou desistir guarda o histórico.', LIDO: 'O livro sai da Biblioteca, da meta do ano e das estatísticas, junto com nota, avaliação e trechos. Se marcou como lido por engano, use Não terminei.', HIBERNANDO: 'O livro sai da Biblioteca e das estatísticas, junto com páginas e trechos. Se só quer parar de ver em Pausados, use Desistir: o histórico fica.' }[e.status] || 'O livro sai da Biblioteca e das suas estantes.';
       return `${v5hd(e, 'Remover da Biblioteca?', esc(e.title))}<p class="mut" style="margin:0 0 12px">${msg}</p>
       <div class="sh-due">${v4ic('undo', 18)}<span>Nada se perde na hora: o livro fica <b>30 dias</b> em Você › Ajustes › Removidos recentemente, com tudo o que tinha, e volta com um toque.</span></div>
@@ -386,7 +393,7 @@ function v5V4Click(ev) {
   if (a === 'v5lend') return ext(() => exSheet(e, 'loan'));
   if (a === 'v5buy') return ext(() => whereToBuy(e));
   if (a === 'v5covmod') return ext(() => modCoverSheet(e));
-  if (a === 'v5genset') { if (!e || !d.gen) return; e.genre = d.gen; delete e.genreAuto; v5Save(); return done('Gênero: ' + d.gen); }
+  if (a === 'v5genset') { if (!e) return; const sel = b.closest('.sheet, [role=dialog]') ? b.closest('.sheet, [role=dialog]').querySelector('.v5gsel') : null; const g = sel ? sel.value : d.gen || ''; if (g) { e.genre = g; delete e.genreAuto; } else { delete e.genre; delete e.genreAuto; } v5Save(); return done(g ? 'Gênero: ' + g : 'Sem gênero'); }
   if (a === 'v5shelves') return ext(() => moveToShelf(e));
   if (a === 'v5fila') { withUndo(`“${e.title}” voltou para Quero ler`, () => { setLibStatus(e, 'QUERO'); v5Save(); }); return done(); }
   if (a === 'v5pause') { withUndo(`Pausado na pág. ${libProgress(e)}`, () => { if (e.dueAt) { e.dueOff = e.dueAt; delete e.dueAt; } setLibStatus(e, 'HIBERNANDO'); v5Save(); }); return done(); }
