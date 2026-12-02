@@ -23982,13 +23982,15 @@ function v2PagSo(s, sumir) { const t = String(s || '').trim(); if (!/^(Cap\. [^\
     if (pg || pct != null) return { f: 'prog', c: 'le', a: 'Lendo' + v2PctTxt(pct, pg, b.title, ' · '), t: b.title, cv: b.cover, tx: v2PagSo(it.text), at: it.createdAt, v: it.visibility, it };
     return { f: 'coment', c: 'co', a: 'Comentou', t: b.title, cv: b.cover, tx: it.text || '', at: it.createdAt, v: it.visibility, it };
   };
+  // hora real para ordenar (Bia, 01/12: livro começado agora ficava embaixo, porque só tinha o dia e "01/12" vinha depois de "01/12 14h")
+  const tsDe = (d, ...c) => { const d10 = String(d || '').slice(0, 10); if (!d10) return ''; const dl = (x) => { const t = new Date(x); return isNaN(t) ? '' : t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }; /* dia local (o ts é UTC: 23h28 de 01/12 é 02/12 em UTC) */ const hit = c.find((x) => x && String(x).length > 10 && dl(x) === d10); return hit ? new Date(hit).toISOString() : d10 + 'T12:00:00'; };
   const local = () => { const L = []; let lb = []; try { lb = lib(); } catch {}
-    lb.filter((e) => e.status === 'LENDO').forEach((e) => { let p = 0, now = 0; try { const r = readingInfo(e); p = r.pct || 0; now = r.now || 0; } catch {} const last = e.readLog && e.readLog.length ? e.readLog[e.readLog.length - 1].date : e.startedAt;
+    lb.filter((e) => e.status === 'LENDO').forEach((e) => { let p = 0, now = 0; try { const r = readingInfo(e); p = r.pct || 0; now = r.now || 0; } catch {} const lg = e.readLog && e.readLog.length ? e.readLog[e.readLog.length - 1] : null, last = lg ? tsDe(lg.date, lg.at) : tsDe(e.startedAt, e.startedTs, e.statusAt);
       L.push({ f: 'prog', c: 'le', a: 'Lendo · ' + Math.round(p) + '%', t: e.title, cv: e.cover, tx: '', at: last || '', v: 'local', e }); });
     lb.filter((e) => e.status === 'LIDO' && e.finishedAt && e.startedAt).forEach((e) => { let n = 0; try { n = Math.max(1, between(e.startedAt, e.finishedAt) + 1); } catch {}
-      L.push({ f: 'prog', c: 'te', a: 'Terminou', t: e.title, cv: e.cover, tx: n ? 'Terminei em ' + n + (n === 1 ? ' dia.' : ' dias.') : '', at: e.finishedAt, v: 'local', e }); });
+      L.push({ f: 'prog', c: 'te', a: 'Terminou', t: e.title, cv: e.cover, tx: n ? 'Terminei em ' + n + (n === 1 ? ' dia.' : ' dias.') : '', at: tsDe(e.finishedAt, e.statusAt, e.finishedTs), v: 'local', e }); });
     return L; };
-  const when = (iso) => { if (!iso) return ''; try { return /T/.test(iso) ? relTime(iso) : exD(iso); } catch { return String(iso).slice(0, 10); } };
+  const when = (iso) => { if (!iso) return ''; try { return /T/.test(iso) && !/T12:00:00$/.test(iso) ? relTime(iso) : exD(String(iso).slice(0, 10)); /* T12:00:00 = só o dia (hora inventada só para ordenar) */ } catch { return String(iso).slice(0, 10); } };
   async function load(force) {
     const me = (typeof socialProfile !== 'undefined' && socialProfile && socialProfile.handle) || '';
     const c = S.v8atv; if (!force && c && c.me === me && Date.now() - c.t < 60000) return c;
