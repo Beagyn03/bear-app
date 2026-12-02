@@ -27,7 +27,9 @@ S.bkRede = S.bkRede || {}; S.bkF = S.bkF || { tipo: 'tudo', nota: '', semSp: fal
       const [a, b] = await Promise.all([sapi('GET', '/v1/rede?book=' + encodeURIComponent(key)).catch(() => null), sapi('GET', '/v1/books/reviews?key=' + encodeURIComponent(normT(title).slice(0, 200))).catch(() => null)]);
       // só o que nasceu de uma leitura (Bia, 20/11): post com página/% de quem lê, trecho ou atividade de leitura. Comentário solto sobre o livro não entra aqui
       const deLeitura = (x) => x.readerPct != null || x.page != null || x.kind === 'quote' || x.type === 'activity' || !!x.bookStatus;
-      const posts = a && a.status === 200 && a.data ? (a.data.items || []).filter((x) => x.type !== 'review' && deLeitura(x)) : [];
+      // (Bia, 01/12) só o que tem conteúdo: texto, trecho, foto ou enquete. Atualização de página e post só de emoções ficam fora
+      const temConteudo = (x) => x.type !== 'activity' && (!!String(x.text || '').trim() || !!String(x.quote || '').trim() || !!x.hasImage || !!x.poll);
+      const posts = a && a.status === 200 && a.data ? (a.data.items || []).filter((x) => x.type !== 'review' && deLeitura(x) && temConteudo(x)) : [];
       const net = b && b.status === 200 && b.data ? b.data : {};
       const seen = new Set(); const revs = [];
       const asRev = (x, mine) => ({ type: 'review', id: x.id, user: x.user, paws: x.paws, text: x.text, spoiler: !!x.spoiler, createdAt: x.updatedAt, mine: !!mine, readerPct: x.readerPct ?? null, bookStatus: x.bookStatus || null });

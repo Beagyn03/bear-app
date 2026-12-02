@@ -31,3 +31,8 @@
     seg.insertAdjacentHTML('afterend', '<div class="v3tip"><span><b>Dica:</b> toque na capa para abrir o livro; segure para atualizar, terminar ou mudar o status sem abrir.</span><button type="button" aria-label="Entendi">×</button></div>');
     seg.parentElement.querySelector('.v3tip button').addEventListener('click', (ev) => { ev.stopPropagation(); db.prefs = { ...(db.prefs || {}), tipCapa: 1 }; save(); ev.currentTarget.closest('.v3tip').remove(); }); };
   new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = 0; put(); }, 60); }).observe(TR, { childList: true, subtree: true }); }
+
+// Segurar o dedo numa imagem (enfeite da estante, capa, ícone) abria o menu do navegador "Copiar/Baixar imagem"
+// (Bia, 01/12, no enfeite do e-reader). Bloqueado no app todo; os toques longos do app continuam (não para a propagação).
+document.addEventListener('contextmenu', (ev) => { try { const t = ev.composedPath ? ev.composedPath()[0] : ev.target; const tg = String((t && t.tagName) || '').toLowerCase(); if (tg === 'img' || tg === 'svg' || tg === 'image' || tg === 'picture' || tg === 'canvas') ev.preventDefault(); } catch {} }, true);
+{ const st = document.createElement('style'); st.textContent = 'img{-webkit-touch-callout:none;-webkit-user-drag:none}'; TR.append(st); }

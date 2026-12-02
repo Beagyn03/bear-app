@@ -13456,7 +13456,9 @@ S.bkRede = S.bkRede || {}; S.bkF = S.bkF || { tipo: 'tudo', nota: '', semSp: fal
       const [a, b] = await Promise.all([sapi('GET', '/v1/rede?book=' + encodeURIComponent(key)).catch(() => null), sapi('GET', '/v1/books/reviews?key=' + encodeURIComponent(normT(title).slice(0, 200))).catch(() => null)]);
       // só o que nasceu de uma leitura (Bia, 20/11): post com página/% de quem lê, trecho ou atividade de leitura. Comentário solto sobre o livro não entra aqui
       const deLeitura = (x) => x.readerPct != null || x.page != null || x.kind === 'quote' || x.type === 'activity' || !!x.bookStatus;
-      const posts = a && a.status === 200 && a.data ? (a.data.items || []).filter((x) => x.type !== 'review' && deLeitura(x)) : [];
+      // (Bia, 01/12) só o que tem conteúdo: texto, trecho, foto ou enquete. Atualização de página e post só de emoções ficam fora
+      const temConteudo = (x) => x.type !== 'activity' && (!!String(x.text || '').trim() || !!String(x.quote || '').trim() || !!x.hasImage || !!x.poll);
+      const posts = a && a.status === 200 && a.data ? (a.data.items || []).filter((x) => x.type !== 'review' && deLeitura(x) && temConteudo(x)) : [];
       const net = b && b.status === 200 && b.data ? b.data : {};
       const seen = new Set(); const revs = [];
       const asRev = (x, mine) => ({ type: 'review', id: x.id, user: x.user, paws: x.paws, text: x.text, spoiler: !!x.spoiler, createdAt: x.updatedAt, mine: !!mine, readerPct: x.readerPct ?? null, bookStatus: x.bookStatus || null });
@@ -19913,6 +19915,11 @@ Object.assign(V3EMO, { quote: '<path d="M10 7H6a2 2 0 0 0-2 2v3h5v5H4M20 7h-4a2 
     seg.insertAdjacentHTML('afterend', '<div class="v3tip"><span><b>Dica:</b> toque na capa para abrir o livro; segure para atualizar, terminar ou mudar o status sem abrir.</span><button type="button" aria-label="Entendi">×</button></div>');
     seg.parentElement.querySelector('.v3tip button').addEventListener('click', (ev) => { ev.stopPropagation(); db.prefs = { ...(db.prefs || {}), tipCapa: 1 }; save(); ev.currentTarget.closest('.v3tip').remove(); }); };
   new MutationObserver(() => { if (tm) return; tm = setTimeout(() => { tm = 0; put(); }, 60); }).observe(TR, { childList: true, subtree: true }); }
+
+// Segurar o dedo numa imagem (enfeite da estante, capa, ícone) abria o menu do navegador "Copiar/Baixar imagem"
+// (Bia, 01/12, no enfeite do e-reader). Bloqueado no app todo; os toques longos do app continuam (não para a propagação).
+document.addEventListener('contextmenu', (ev) => { try { const t = ev.composedPath ? ev.composedPath()[0] : ev.target; const tg = String((t && t.tagName) || '').toLowerCase(); if (tg === 'img' || tg === 'svg' || tg === 'image' || tg === 'picture' || tg === 'canvas') ev.preventDefault(); } catch {} }, true);
+{ const st = document.createElement('style'); st.textContent = 'img{-webkit-touch-callout:none;-webkit-user-drag:none}'; TR.append(st); }
 // --- f9_v2_sem_escrita_repetida.js ---
 // Fim dos laços de redesenho (Bia, 20/11): vários blocos antigos regravam o MESMO valor (hidden, aria-*, classe, data-*)
 // a cada mudança na tela, e cada regravação gera um aviso de mudança que acorda outro bloco, num laço sem fim
@@ -32065,7 +32072,9 @@ let TZ_H = null;
     // o Voltar do celular (01_voltar) e o closePop removem o ".pop": devolve o livro
     // abriu outra coisa por cima (menu do livro ao segurar, folha, página): a capa levantada sai junto (Bia 23/11)
     l.mo = new MutationObserver((ms) => { if (L !== l) return; if (!box.isConnected) return cleanup(false);
-      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== box && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT' && !/toast|snack/i.test(n.className || '')) return cleanup(false); });
+      // (01/12) a orelha "Ler" (#v5ler) é reposicionada sozinha a cada segundo: mudar de lugar não é "abriu algo por cima"
+      const moved = new Set(); for (const m of ms) for (const n of m.removedNodes) moved.add(n);
+      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== box && !moved.has(n) && n.id !== 'v5ler' && !/v5shade/.test(n.className || '') && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT' && !/toast|snack/i.test(n.className || '')) return cleanup(false); });
     l.mo.observe(TR, { childList: true });
     box.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!held) menu(); }); }
   function deepAt(x, y) { let e = document.elementFromPoint(x, y); for (let i = 0; i < 6 && e && e.shadowRoot; i++) { const n = e.shadowRoot.elementFromPoint(x, y); if (!n || n === e) break; e = n; } return e; }

@@ -84,7 +84,9 @@
     // o Voltar do celular (01_voltar) e o closePop removem o ".pop": devolve o livro
     // abriu outra coisa por cima (menu do livro ao segurar, folha, página): a capa levantada sai junto (Bia 23/11)
     l.mo = new MutationObserver((ms) => { if (L !== l) return; if (!box.isConnected) return cleanup(false);
-      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== box && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT' && !/toast|snack/i.test(n.className || '')) return cleanup(false); });
+      // (01/12) a orelha "Ler" (#v5ler) é reposicionada sozinha a cada segundo: mudar de lugar não é "abriu algo por cima"
+      const moved = new Set(); for (const m of ms) for (const n of m.removedNodes) moved.add(n);
+      for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n !== box && !moved.has(n) && n.id !== 'v5ler' && !/v5shade/.test(n.className || '') && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT' && !/toast|snack/i.test(n.className || '')) return cleanup(false); });
     l.mo.observe(TR, { childList: true });
     box.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!held) menu(); }); }
   function deepAt(x, y) { let e = document.elementFromPoint(x, y); for (let i = 0; i < 6 && e && e.shadowRoot; i++) { const n = e.shadowRoot.elementFromPoint(x, y); if (!n || n === e) break; e = n; } return e; }
