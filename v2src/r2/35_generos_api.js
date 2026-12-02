@@ -1,6 +1,12 @@
 // Gênero pelo servidor (15/11, API 016): o catálogo da bear-api diz o gênero do livro (sem gastar a cota do Google no
 // aparelho); o app informa os gêneros da estante (PUT /v1/books/genres) e o Em alta ganha filtro por gênero.
 // Também: "Sair da conta" no menu lateral.
+// Palpite fraco não vira gênero (Bia, 01/12; teste com 45 livros: 2 acertos, 30 "Ficção/Outro", "Juvenile Fiction" virava
+// "Jovem adulto" até em Dom Casmurro). Fonte automática que só diz Ficção, Jovem adulto ou Outro deixa o livro sem gênero;
+// quem escolhe é a pessoa (Mais › Gênero). Escolha manual nunca é mexida.
+const GEN_FRACO = new Set(['Ficção', 'Jovem adulto', 'Outro']);
+function genLimpaFraco() { let n = 0; (db.library || []).forEach((e) => { if (e && e.genreAuto && GEN_FRACO.has(e.genre)) { e.genreFraco = e.genre; delete e.genre; delete e.genreAuto; n++; } }); return n; }
+setTimeout(() => { try { const P = (db.prefs = db.prefs || {}); if (P.genFraco1) return; const n = genLimpaFraco(); P.genFraco1 = 1; if (n) save(); } catch {} }, 3000);
 { const _eg = ensureGenres; let busy = false;
   ensureGenres = async function (max = 6) {
     if (busy) return; busy = true; let changed = false;
@@ -13,11 +19,11 @@
         if (isbn.length === 10 || isbn.length === 13) { const b = await getJSON(`${catBase()}/v1/books/isbn/${isbn}`, 12000); g = b && b.genre; }
         if (!g) { const d = await getJSON(`${catBase()}/v1/books/search?limit=10&q=${encodeURIComponent(`${e.title} ${String(e.author || '').split(',')[0]}`.trim().slice(0, 120))}`, 12000);
           const want = normT(e.title), hit = d && Array.isArray(d.items) && d.items.find((b) => b.genre && (normT(b.title) === want || normT(b.title).startsWith(want) || want.startsWith(normT(b.title)))); g = hit && hit.genre; }
-        if (g && GENRES.some((x) => x[0] === g)) { e.genre = g; e.genreAuto = true; }
+        if (g && GENRES.some((x) => x[0] === g) && !GEN_FRACO.has(g)) { e.genre = g; e.genreAuto = true; }
       }
       if (changed) save();
     } catch (err) { console.warn('gênero', err); } finally { busy = false; }
-    try { await _eg(max); } catch {} // o que o servidor não soube: Google direto do aparelho, como antes
+    try { await _eg(max); if (genLimpaFraco()) save(); } catch {} // o que o servidor não soube: Google direto do aparelho, como antes (palpite fraco sai)
     setTimeout(reportGenres, 1500);
   };
 }

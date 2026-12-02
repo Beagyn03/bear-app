@@ -11812,6 +11812,12 @@ window.bearAfterRegister = (n, e) => afterRegister(n, e);
 // Gênero pelo servidor (15/11, API 016): o catálogo da bear-api diz o gênero do livro (sem gastar a cota do Google no
 // aparelho); o app informa os gêneros da estante (PUT /v1/books/genres) e o Em alta ganha filtro por gênero.
 // Também: "Sair da conta" no menu lateral.
+// Palpite fraco não vira gênero (Bia, 01/12; teste com 45 livros: 2 acertos, 30 "Ficção/Outro", "Juvenile Fiction" virava
+// "Jovem adulto" até em Dom Casmurro). Fonte automática que só diz Ficção, Jovem adulto ou Outro deixa o livro sem gênero;
+// quem escolhe é a pessoa (Mais › Gênero). Escolha manual nunca é mexida.
+const GEN_FRACO = new Set(['Ficção', 'Jovem adulto', 'Outro']);
+function genLimpaFraco() { let n = 0; (db.library || []).forEach((e) => { if (e && e.genreAuto && GEN_FRACO.has(e.genre)) { e.genreFraco = e.genre; delete e.genre; delete e.genreAuto; n++; } }); return n; }
+setTimeout(() => { try { const P = (db.prefs = db.prefs || {}); if (P.genFraco1) return; const n = genLimpaFraco(); P.genFraco1 = 1; if (n) save(); } catch {} }, 3000);
 { const _eg = ensureGenres; let busy = false;
   ensureGenres = async function (max = 6) {
     if (busy) return; busy = true; let changed = false;
@@ -11824,11 +11830,11 @@ window.bearAfterRegister = (n, e) => afterRegister(n, e);
         if (isbn.length === 10 || isbn.length === 13) { const b = await getJSON(`${catBase()}/v1/books/isbn/${isbn}`, 12000); g = b && b.genre; }
         if (!g) { const d = await getJSON(`${catBase()}/v1/books/search?limit=10&q=${encodeURIComponent(`${e.title} ${String(e.author || '').split(',')[0]}`.trim().slice(0, 120))}`, 12000);
           const want = normT(e.title), hit = d && Array.isArray(d.items) && d.items.find((b) => b.genre && (normT(b.title) === want || normT(b.title).startsWith(want) || want.startsWith(normT(b.title)))); g = hit && hit.genre; }
-        if (g && GENRES.some((x) => x[0] === g)) { e.genre = g; e.genreAuto = true; }
+        if (g && GENRES.some((x) => x[0] === g) && !GEN_FRACO.has(g)) { e.genre = g; e.genreAuto = true; }
       }
       if (changed) save();
     } catch (err) { console.warn('gênero', err); } finally { busy = false; }
-    try { await _eg(max); } catch {} // o que o servidor não soube: Google direto do aparelho, como antes
+    try { await _eg(max); if (genLimpaFraco()) save(); } catch {} // o que o servidor não soube: Google direto do aparelho, como antes (palpite fraco sai)
     setTimeout(reportGenres, 1500);
   };
 }
@@ -20907,7 +20913,7 @@ v4SheetHTML = function (k) {
       <button class="btn s w" data-a="sheet" data-s="v5bm" style="margin-top:10px">Voltar</button>`;
     // (Bia, 01/12) gênero editável: o automático vem da busca e às vezes erra (fantasia que o Google chama de romance)
     if (k === 'v5gen') { const cur = e.genre || ''; return `${v5hd(e, 'Gênero', esc(e.title))}
-      <p class="mut" style="margin:0 0 8px">Vale para o resumo do mês, as estatísticas e os filtros.${e.genreAuto ? ' O atual foi escolhido sozinho pela busca.' : ''}</p>
+      <p class="mut" style="margin:0 0 8px">Vale para o resumo do mês, as estatísticas e os filtros.${e.genreAuto ? ' O atual foi escolhido sozinho pela busca.' : !e.genre ? ' A busca não soube dizer o gênero deste livro: escolha o mais parecido.' : ''}</p>
       <select class="fld v5gsel" aria-label="Gênero do livro" style="width:100%;height:48px;font-size:16px">${(GEN_ESC.some(([, gs]) => gs.includes(cur)) || !cur ? '' : `<option value="${esc(cur)}" selected>${esc(cur)}</option>`)}<option value=""${cur ? '' : ' selected'}>Sem gênero</option>${GEN_ESC.map(([grp, gs]) => `<optgroup label="${esc(grp)}">${gs.map((g) => `<option value="${esc(g)}"${g === cur ? ' selected' : ''}>${esc(g)}</option>`).join('')}</optgroup>`).join('')}</select>
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" data-a="sheet" data-s="v5bm" style="flex:1">Voltar</button><button class="btn p" data-a="v5genset" style="flex:2">Salvar</button></div>`; }
     if (k === 'v5rm') { const msg = { QUERO: 'O livro sai do Quero ler, da Biblioteca e das suas estantes.', LENDO: 'O livro sai do Hoje e da Biblioteca, junto com páginas, trechos e anotações. Se só quer parar, use Parar de ler: pausar ou desistir guarda o histórico.', LIDO: 'O livro sai da Biblioteca, da meta do ano e das estatísticas, junto com nota, avaliação e trechos. Se marcou como lido por engano, use Não terminei.', HIBERNANDO: 'O livro sai da Biblioteca e das estatísticas, junto com páginas e trechos. Se só quer parar de ver em Pausados, use Desistir: o histórico fica.' }[e.status] || 'O livro sai da Biblioteca e das suas estantes.';
